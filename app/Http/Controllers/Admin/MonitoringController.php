@@ -78,10 +78,8 @@ class MonitoringController extends Controller
             default => 'admin-page.monitoring.detail',
         };
 
-        // List jamaah
         $jamaahpaket = $this->jamaahpaket->getJoinPerson(['IDPaket' => $IDPaket]);
 
-        // Dokumen jamaah
         foreach ($jamaahpaket as $jamaah) {
             $jamaah->Dokumen = $this->jamaahpaket->getDokumenSyarat(
                 $jamaah->IDTravel,
@@ -162,7 +160,6 @@ class MonitoringController extends Controller
         $today = date('Y-m-d');
         $IDTravel = $this->IDTravel ?: $request->query('trv');
 
-        // Tentukan kondisi paket berdasarkan type
         $where = [];
         if ($type == 'Persiapan') {
             $where[] = ['TglBerangkat', '>', $today];
@@ -175,12 +172,10 @@ class MonitoringController extends Controller
             $where[] = ['TglPulang', '<', $today];
         }
 
-        // Filter Level admin travel
         if ($IDTravel) {
             $where[] = ['mstpaket.IDTravel', '=', $IDTravel];
         }
 
-        // Ambil data via model PaketMonitor
         $list = $this->monitoring->getDatatablesMonitor($where, $request->input('search.value', null), $request->input('order.0', null), $request->input('start', 0), $request->input('length', 10));
 
         $data = [];
@@ -227,11 +222,8 @@ class MonitoringController extends Controller
             ->withDatabaseUri('https://haromain-afindo-default-rtdb.asia-southeast1.firebasedatabase.app');
 
         $database = $factory->createDatabase();
-
-        // Ambil semua person
         $persons = $database->getReference('person')->getValue();
 
-        // Ambil jamaah yang IsPaid = 1
         $jamaahs = $this->jamaahpaket->getTracking([
             'IDPaket' => $IDPaket,
             'IsPaid' => 1

@@ -133,10 +133,4 @@ class HotelPaket extends Model
 
         return $query->get()->toArray();
     }
-
-    // protected $casts = [
-    //     'Bintang' => 'integer',
-    //     'TglMasuk' => 'date',
-    //     'TglKeluar' => 'date',
-    // ];
 }

@@ -1,6 +1,8 @@
 @extends('layouts.master')
 
 @section('content')
+
+@push('css')
     <style>
         .btn-tab {
             border-radius: 0;
@@ -11,7 +13,7 @@
             color: black !important;
         }
     </style>
-
+@endpush
     <div class="main-panel">
         <div class="content-wrapper pb-0">
             <div class="row">
@@ -111,7 +113,8 @@
             </div>
         </div>
     </div>
-
+@endsection
+@push('js')
     <script>
         $(document).ready(function() {
             //datatables
@@ -266,4 +269,4 @@
             };
         });
     </script>
-@endsection
+@endpush

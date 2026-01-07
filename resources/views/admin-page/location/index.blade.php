@@ -72,6 +72,9 @@
     </div>
 </div>
 
+@endsection
+@push('js')
+
 <script>
     $(document).ready(function () {
         const table = $('#datatable').DataTable({
@@ -208,4 +211,4 @@
     });
 </script>
 
-@endsection
+@endpush

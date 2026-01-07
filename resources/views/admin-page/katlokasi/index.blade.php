@@ -2,9 +2,7 @@
 
 @section('content')
 
-@php
-    // dd($jenisKonten);
-@endphp
+
 <div class="main-panel">
     <div class="content-wrapper pb-0">
         <div class="row">
@@ -39,6 +37,10 @@
         </div>
     </div>
 </div>
+
+@endsection
+
+@push('js')
 
 <script>
     $(document).ready(function() {
@@ -138,4 +140,4 @@
     })
 </script>
 
-@endsection
+@endpush

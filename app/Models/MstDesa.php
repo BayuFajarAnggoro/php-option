@@ -2,12 +2,11 @@
 
 namespace App\Models;
 
-// use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class MstDesa extends Model
 {
-    // use HasFactory;
+
 
     protected $table = 'mstdesa';
     // protected $primaryKey = 'IDDesa';

@@ -194,6 +194,8 @@ $edit = isset($travel->IDTravel) ? true : false;
     </div>
 </div>
 
+@endsection
+@push('js')
 <script>
     $(document).ready(function() {
         let doc_index = 0;
@@ -383,4 +385,4 @@ $edit = isset($travel->IDTravel) ? true : false;
         });
     });
 </script>
-@endsection
+@endpush

@@ -79,6 +79,10 @@
     </div>
 </div>
 
+@endsection
+
+@push('js')
+
 <script>
     $(document).ready(function () {
 
@@ -92,6 +96,9 @@
             $.ajax({
                 url: "{{ route('admin.banner.simpan') }}",
                 type: "POST",
+                headers: {
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
                 processData: false,
                 contentType: false,
                 data: formData,
@@ -115,4 +122,4 @@
     })
 </script>
 
-@endsection
+@endpush

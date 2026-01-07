@@ -31,6 +31,21 @@ class SistemSetting extends Model
         'Value1',
     ];
 
+    public function getBiayaTrip()
+    {
+        return DB::table('sistemsetting')
+            ->where('KodeSetting', self::KODE_BIAYA_TRIP)
+            ->first();
+    }
+
+    public function getVoucher()
+    {
+        return DB::table('sistemsetting')
+            ->where('KodeSetting', self::KODE_VOUCHER_PENDAFTARAN)
+            ->orWhere('KodeSetting', self::KODE_VOUCHER_REFERRAL)
+            ->get();
+    }
+
     protected function datatablesQuery(Request $request)
     {
         $query = DB::table($this->table);

@@ -101,6 +101,42 @@ class MstCabang extends Model
             ->count();
     }
 
+    public function getByTravel($IDTravel)
+    {
+        return DB::table($this->table.' as c')
+            ->leftJoin('mstprov as prov', 'prov.IDProv', '=', 'c.IDProv')
+            ->leftJoin('mstkab as kab', function ($join) {
+                $join->on('kab.IDProv', '=', 'c.IDProv')
+                    ->on('kab.IDKab', '=', 'c.IDKab');
+            })
+            ->leftJoin('mstkec as kec', function ($join) {
+                $join->on('kec.IDProv', '=', 'c.IDProv')
+                    ->on('kec.IDKab', '=', 'c.IDKab')
+                    ->on('kec.IDKec', '=', 'c.IDKec');
+            })
+            ->leftJoin('mstdesa as desa', function ($join) {
+                $join->on('desa.IDProv', '=', 'c.IDProv')
+                    ->on('desa.IDKab', '=', 'c.IDKab')
+                    ->on('desa.IDKec', '=', 'c.IDKec')
+                    ->on('desa.IDDesa', '=', 'c.IDDesa');
+            })
+            ->where('c.IsAktif', 1)
+            ->where('c.IDTravel', 'like', $IDTravel)
+            ->select(
+                'c.*',
+                'prov.NamaProv',
+                'kab.NamaKab',
+                'kec.NamaKec',
+                'desa.NamaDesa'
+            )
+            ->get()
+            ->toArray();
+    }
+
+
+
+
+
     public function generateID(): string
     {
         $ID = 'IDCabang';
@@ -121,9 +157,4 @@ class MstCabang extends Model
 
         return $newID;
     }
-    // protected $casts = [
-    //     'IsAktif' => 'boolean',
-    //     'TglAwalBerdiri' => 'date',
-    //     'TglAkhirCabang' => 'date',
-    // ];
 }

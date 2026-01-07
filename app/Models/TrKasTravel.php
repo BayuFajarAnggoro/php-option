@@ -189,30 +189,11 @@ class TrKasTravel extends Model
 
     public function countFiltered(array $where)
     {
-        //  Log::error($this->getDatatablesQuery($where)->count());
         return $this->getDatatablesQuery($where)->get()->count();
     }
 
     public function countAll(array $where)
     {
         return $this->getDatatablesQuery($where)->get()->count();
-        // return DB::table($this->table)
-        //     ->where($where)
-        //     ->count();
     }
-
-
-
-
-    // Relasi ke Travel
-    // public function travel()
-    // {
-    //     return $this->belongsTo(MstTravel::class, 'IDTravel', 'IDTravel');
-    // }
-
-    // // Relasi ke Cabang
-    // public function cabang()
-    // {
-    //     return $this->belongsTo(MstCabang::class, 'IDCabang', 'IDCabang');
-    // }
 }

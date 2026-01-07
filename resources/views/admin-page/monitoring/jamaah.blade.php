@@ -2,6 +2,8 @@
 
 @section('content')
 
+@push('css')
+<!-- partial -->
 <style>
     .btn-tab {
         border-radius: 0;
@@ -12,6 +14,8 @@
         color: black !important;
     }
 </style>
+@endpush
+
 
 <div class="main-panel">
     <div class="content-wrapper pb-0">
@@ -67,6 +71,8 @@
     </div> {{-- content-wrapper --}}
 </div> {{-- main-panel --}}
 
+@endsection
+@push('js')
 <script>
     $(document).ready(function() {
         // DataTables
@@ -107,4 +113,4 @@
         });
     });
 </script>
-@endsection
+@endpush

@@ -42,7 +42,10 @@ class IteneraryController extends Controller
             return response()->json(['status' => true, 'data' => $it]);
         }
 
-        return response()->json(['status' => false, 'message' => 'data itenerary tidak ditemukan'], 404);
+        return response()->json([
+            'status' => false,
+            'message' => 'data itenerary tidak ditemukan'
+        ], 404);
     }
 
     public function detail(Request $request)
@@ -62,7 +65,10 @@ class IteneraryController extends Controller
             return response()->json(['status' => true, 'data' => $result[0]]);
         }
 
-        return response()->json(['status' => false, 'message' => 'data itenerary tidak ditemukan'], 404);
+        return response()->json([
+            'status' => false,
+            'message' => 'data itenerary tidak ditemukan'
+        ], 404);
     }
 
     public function current(Request $request)
@@ -74,12 +80,16 @@ class IteneraryController extends Controller
 
         $jamaah = $this->JamaahPaket->cekPersonTerdaftar($IDTravel, $IDPaket, $IDPerson);
         if (!$jamaah) {
-            return response()->json(['status' => false, 'message' => 'gagal, data jamaah tidak ditemukan'], 404);
+            return response()->json([
+                'status' => false,
+                'message' => 'gagal, data jamaah tidak ditemukan'
+            ], 404);
         }
 
         $current = $this->MstItenerary->setIDTravel($IDTravel)->setIDPaket($IDPaket)->findCurrent($CurrentTime);
         if (!$current) {
-            return response()->json(['status' => false, 'message' => 'gagal, data itenerary tidak ditemukan'], 404);
+            return response()->json(['
+            status' => false, 'message' => 'gagal, data itenerary tidak ditemukan'], 404);
         }
 
         return response()->json(['status' => true, 'data' => $current]);
@@ -93,21 +103,47 @@ class IteneraryController extends Controller
         $insertData = $request->input('InsertData', []);
 
         $detailPaket = $this->MstPaket->detail($IDTravel, $IDPaket);
-        if (!$detailPaket) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak valid'], 406);
+        if (!$detailPaket) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel tidak valid'
+        ], 406);
 
         $TglPulang = Carbon::parse($detailPaket->TglPulang);
-        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json(['status' => false, 'message' => 'gagal, data paket travel telah kadaluarsa'], 406);
-        if ((int) $detailPaket->IsAktif != 1) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak aktif'], 406);
+        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel telah kadaluarsa'
+        ], 406);
+        if ((int) $detailPaket->IsAktif != 1) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel tidak aktif'
+        ], 406);
 
         $detailJamaah = $this->JamaahPaket->cekPersonTerdaftar($IDTravel, $IDPaket, $IDPerson);
-        if (!$detailJamaah) return response()->json(['status' => false, 'message' => 'gagal, user tidak dapat menambahkan data'], 406);
+        if (!$detailJamaah) return response()->json(
+            [
+                'status' => false,
+                'message' => 'gagal,
+            user tidak dapat menambahkan data'
+            ],
+            406
+        );
         $statusJamaah = is_array($detailJamaah) ? ($detailJamaah['StatusJamaah'] ?? null) : ($detailJamaah->StatusJamaah ?? null);
-        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json(['status' => false, 'message' => 'gagal, data itenerary hanya dapat ditambahkan oleh leader'], 406);
+        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json([
+            'status' => false,
+            'message' => 'gagal, data itenerary hanya dapat ditambahkan oleh leader'
+        ], 406);
 
         $saved = $this->MstItenerary->saveAll($IDPaket, $IDTravel, $insertData);
-        if ($saved) return response()->json(['status' => true, 'message' => 'data itenerary berhasil disimpan']);
+        if ($saved) return response()->json([
+            'status' => true,
+            'message' => 'data itenerary berhasil disimpan'
+        ]);
 
-        return response()->json(['status' => false, 'message' => 'data itenerary gagal disimpan'], 406);
+        return response()->json([
+            '
+        status' => false,
+            'message' => 'data itenerary gagal disimpan'
+        ], 406);
     }
 
     public function store(Request $request)
@@ -124,20 +160,41 @@ class IteneraryController extends Controller
         $HariKe = $request->input('HariKe');
 
         $detailPaket = $this->MstPaket->detail($IDTravel, $IDPaket);
-        if (!$detailPaket) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak valid'], 406);
+        if (!$detailPaket) return response()->json(
+            [
+                'status' => false,
+                'message' => 'gagal, data paket travel tidak valid'
+            ],
+            406
+        );
 
         $TglPulang = Carbon::parse($detailPaket->TglPulang);
-        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json(['status' => false, 'message' => 'gagal, data paket travel telah kadaluarsa'], 406);
-        if ((int) $detailPaket->IsAktif != 1) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak aktif'], 406);
+        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json(
+            ['status' => false, 'message' => 'gagal, data paket travel telah kadaluarsa'],
+            406
+        );
+        if ((int) $detailPaket->IsAktif != 1) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel tidak aktif'
+        ], 406);
 
         $detailJamaah = $this->JamaahPaket->cekPersonTerdaftar($IDTravel, $IDPaket, $IDPerson);
-        if (!$detailJamaah) return response()->json(['status' => false, 'message' => 'gagal, user tidak dapat menambahkan data'], 406);
+        if (!$detailJamaah) return response()->json([
+            'status' => false,
+            'message' => 'gagal, user tidak dapat menambahkan data'
+        ], 406);
         $statusJamaah = is_array($detailJamaah) ? ($detailJamaah['StatusJamaah'] ?? null) : ($detailJamaah->StatusJamaah ?? null);
-        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json(['status' => false, 'message' => 'gagal, data itenerary hanya dapat ditambahkan oleh leader'], 406);
+        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json([
+            'status' => false,
+            'message' => 'gagal, data itenerary hanya dapat ditambahkan oleh leader'
+        ], 406);
 
         $this->MstItenerary->setIDTravel($IDTravel)->setIDPaket($IDPaket);
         $saved = $this->MstItenerary->saveItinerary($TglMulai, $TglSelesai, $KoorLat, $KoorLong, $Lokasi, $Agenda, $HariKe);
-        if ($saved) return response()->json(['status' => true, 'message' => 'data itenerary berhasil disimpan']);
+        if ($saved) return response()->json([
+            'status' => true,
+            'message' => 'data itenerary berhasil disimpan'
+        ]);
 
         return response()->json(['status' => false, 'message' => 'data itenerary gagal disimpan'], 406);
     }
@@ -157,22 +214,41 @@ class IteneraryController extends Controller
         $IDPerson = $request->input('IDPerson');
 
         $detailPaket = $this->MstPaket->detail($IDTravel, $IDPaket);
-        if (!$detailPaket) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak valid'], 406);
+        if (!$detailPaket) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel tidak valid'
+        ], 406);
 
         $TglPulang = Carbon::parse($detailPaket->TglPulang);
-        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json(['status' => false, 'message' => 'gagal, data paket travel telah kadaluarsa'], 406);
-        if ((int) $detailPaket->IsAktif != 1) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak aktif'], 406);
+        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel telah kadaluarsa'
+        ], 406);
+        if ((int) $detailPaket->IsAktif != 1) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel tidak aktif'
+        ], 406);
 
         $detailJamaah = $this->JamaahPaket->cekPersonTerdaftar($IDTravel, $IDPaket, $IDPerson);
-        if (!$detailJamaah) return response()->json(['status' => false, 'message' => 'gagal, user tidak dapat merubah data'], 406);
+        if (!$detailJamaah) return response()->json([
+            'status' => false,
+            'message' => 'gagal, user tidak dapat merubah data'
+        ], 406);
         $statusJamaah = is_array($detailJamaah) ? ($detailJamaah['StatusJamaah'] ?? null) : ($detailJamaah->StatusJamaah ?? null);
-        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json(['status' => false, 'message' => 'gagal, perubahan data itenerary hanya dapat ditambahkan oleh leader'], 406);
+        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json([
+            'status' => false,
+            'message' => 'gagal, perubahan data itenerary hanya dapat ditambahkan oleh leader'
+        ], 406);
 
         $this->MstItenerary->setIDTravel($IDTravel)->setIDPaket($IDPaket)->setNoUrut($NoUrut);
         $updated = $this->MstItenerary->updateItinerary($TglMulai, $TglSelesai, $KoorLat, $KoorLong, $Lokasi, $Agenda);
 
-        if ($updated) return response()->json(['status' => true, 'message' => 'perubahan data itenerary berhasil disimpan']);
-        return response()->json(['status' => false, 'message' => 'perubahan data itenerary gagal disimpan'], 406);
+        if ($updated) return response()->json([
+            'status' => true,
+            'message' => 'perubahan data itenerary berhasil disimpan'
+        ]);
+        return response()->json(['
+        status' => false, 'message' => 'perubahan data itenerary gagal disimpan'], 406);
     }
 
     public function destroy(Request $request)
@@ -183,20 +259,38 @@ class IteneraryController extends Controller
         $IDPerson = $request->input('IDPerson');
 
         $detailPaket = $this->MstPaket->detail($IDTravel, $IDPaket);
-        if (!$detailPaket) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak valid'], 406);
+        if (!$detailPaket) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel tidak valid'
+        ], 406);
 
         $TglPulang = Carbon::parse($detailPaket->TglPulang);
-        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json(['status' => false, 'message' => 'gagal, data paket travel telah kadaluarsa'], 406);
+        if (Carbon::now('Asia/Jakarta')->gt($TglPulang)) return response()->json([
+            'status' => false,
+            'message' => 'gagal, data paket travel telah kadaluarsa'
+        ], 406);
         if ((int) $detailPaket->IsAktif != 1) return response()->json(['status' => false, 'message' => 'gagal, data paket travel tidak aktif'], 406);
 
         $detailJamaah = $this->JamaahPaket->cekPersonTerdaftar($IDTravel, $IDPaket, $IDPerson);
-        if (!$detailJamaah) return response()->json(['status' => false, 'message' => 'gagal, user tidak dapat merubah data'], 406);
+        if (!$detailJamaah) return response()->json([
+            'status' => false,
+            'message' => 'gagal, user tidak dapat merubah data'
+        ], 406);
         $statusJamaah = is_array($detailJamaah) ? ($detailJamaah['StatusJamaah'] ?? null) : ($detailJamaah->StatusJamaah ?? null);
-        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json(['status' => false, 'message' => 'gagal, perubahan data itenerary hanya dapat ditambahkan oleh leader'], 406);
+        if (strtolower($statusJamaah ?? '') != 'leader') return response()->json([
+            'status' => false,
+            'message' => 'gagal, perubahan data itenerary hanya dapat ditambahkan oleh leader'
+        ], 406);
 
         $this->MstItenerary->setIDTravel($IDTravel)->setIDPaket($IDPaket)->setNoUrut($NoUrut);
         $deleted = $this->MstItenerary->deleteItinerary();
-        if ($deleted) return response()->json(['status' => true, 'message' => 'hapus data itenerary berhasil']);
-        return response()->json(['status' => false, 'message' => 'hapus data itenerary gagal'], 406);
+        if ($deleted) return response()->json([
+            'status' => true,
+            'message' => 'hapus data itenerary berhasil'
+        ]);
+        return response()->json([
+            'status' => false,
+            'message' => 'hapus data itenerary gagal'
+        ], 406);
     }
 }

@@ -424,4 +424,108 @@ class MstKonten extends Model
         $this->IDKota = $IDKota;
         return $this;
     }
+
+    // Pagination helpers
+    protected $limit = 10;
+    protected $page = 0;
+
+    public function getLimit()
+    {
+        return $this->limit;
+    }
+
+    public function setLimit($limit)
+    {
+        $this->limit = $limit ?? 10;
+        return $this;
+    }
+
+    public function getPage()
+    {
+        return $this->page;
+    }
+
+    public function setPage($page)
+    {
+        $this->page = $page ?? 0;
+        return $this;
+    }
+
+    /**
+     * Find artikel with pagination and filters
+     */
+    public function findArtikel($page = 0, $limit = 0, $cari = null, $IDKatKonten = null)
+    {
+        $this->setJenisKonten('ARTIKEL')
+            ->setLimit($limit)
+            ->setPage($page)
+            ->setCari($cari);
+
+        if ($IDKatKonten) {
+            $this->setIDKatKonten($IDKatKonten);
+        }
+
+        $result = $this->findAll();
+        $total = $this->countAll();
+
+        return [
+            'data' => $result,
+            'total' => $total
+        ];
+    }
+
+    /**
+     * Find lokasi with pagination and filters
+     */
+    public function findLokasi($page = 0, $limit = 10, $cari = null, $IDKatKonten = null, $IDKota = null, $lat = null, $lng = null)
+    {
+        $this->setJenisKonten('LOKASI')
+            ->setLimit($limit)
+            ->setPage($page)
+            ->setCari($cari);
+
+        if ($IDKatKonten) {
+            $this->setIDKatKonten($IDKatKonten);
+        }
+
+        if ($IDKota) {
+            $this->setIDKota($IDKota);
+        }
+
+        if ($lat) {
+            $this->setLat($lat);
+        }
+
+        if ($lng) {
+            $this->setLng($lng);
+        }
+
+        $result = $this->findAll();
+        $total = $this->countAll();
+
+        return [
+            'data' => $result,
+            'total' => $total
+        ];
+    }
+
+    /**
+     * Find slider with filters
+     */
+    public function findSlider($IDKatKonten = null)
+    {
+        $this->setJenisKonten('SLIDER');
+
+        if ($IDKatKonten) {
+            $this->setIDKatKonten($IDKatKonten);
+        }
+
+        $result = $this->findAll();
+        $total = $this->countAll();
+
+        return [
+            'data' => $result,
+            'total' => $total
+        ];
+    }
 }

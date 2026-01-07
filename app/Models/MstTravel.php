@@ -37,11 +37,11 @@ class MstTravel extends Model
         'StatusAkun',
     ];
 
-    protected int $limit = 0;
-    protected int $page = 0;
-    protected ?string $cari = null;
+    protected  $limit = 0;
+    protected  $page = 0;
+    protected  $cari = null;
 
-      protected array $column_order = [
+    protected array $column_order = [
         null,
         'TglRegister',
         'NamaTravel',
@@ -62,16 +62,21 @@ class MstTravel extends Model
 
     protected array $order = ['TglRegister' => 'desc'];
 
-    public function setLimit(int $limit, int $page = 0): self
+    public function setLimit($limit): self
     {
         $this->limit = $limit;
-        $this->page = $page;
         return $this;
     }
 
-    public function setCari(?string $cari): self
+    public function setCari($cari): self
     {
         $this->cari = $cari;
+        return $this;
+    }
+
+    public function setPage($page): self
+    {
+        $this->page = $page;
         return $this;
     }
 
@@ -81,6 +86,7 @@ class MstTravel extends Model
             ->where('tv.IDTravel', $IDTravel)
             ->first();
     }
+
 
     public function findAllTravel()
     {
@@ -107,6 +113,7 @@ class MstTravel extends Model
         return $this->applyFilter($query)->get();
     }
 
+
     public function findByAgenTravel($IDPerson)
     {
         $query = $this->baseQuery()
@@ -130,7 +137,7 @@ class MstTravel extends Model
                 'at.IDDesa as IDDesaAgen'
             ]);
 
-        return $this->applyFilter($query)->get();
+        return $this->applyFilter($query)->get()->toArray();
     }
 
     private function baseQuery()
@@ -215,19 +222,19 @@ class MstTravel extends Model
         return $query;
     }
 
-   public function get_datatables(Request $request)
-{
-    $query = $this->datatablesQuery($request);
+    public function get_datatables(Request $request)
+    {
+        $query = $this->datatablesQuery($request);
 
-    $start = intval($request->input('start', 0));
-    $length = intval($request->input('length', 10)); // default 10
+        $start = intval($request->input('start', 0));
+        $length = intval($request->input('length', 10)); // default 10
 
-    if ($length > 0) {
-        $query->skip($start)->take($length); // aman untuk MySQL
+        if ($length > 0) {
+            $query->skip($start)->take($length); // aman untuk MySQL
+        }
+
+        return $query->get();
     }
-
-    return $query->get();
-}
 
 
     public function count_filtered(Request $request)

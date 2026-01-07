@@ -65,6 +65,8 @@
         </div>
     </div>
 
+@endsection
+@push('js')
     <script>
         $(document).ready(function() {
             //datatables
@@ -246,4 +248,4 @@
 
         });
     </script>
-@endsection
+@endpush

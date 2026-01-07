@@ -182,7 +182,9 @@
             </div>
         </div>
     </div>
+@endsection
 
+@push('js')
     <script>
         $(document).ready(function() {
             let doc_index = 0;
@@ -315,4 +317,4 @@
 
         })
     </script>
-@endsection
+@endpush

@@ -53,6 +53,45 @@ class AgenTravel extends Model
         'IDPerson' => 'asc'
     ];
 
+    protected $page;
+    protected $limit = -1;
+    protected $cari;
+    // private $where;
+
+    public function getPage()
+    {
+        return $this->page;
+    }
+
+    public function setPage($page)
+    {
+        $this->page = $page;
+        return $this;
+    }
+
+    public function getLimit()
+    {
+        return $this->limit;
+    }
+
+    public function setLimit($limit)
+    {
+        $this->limit = $limit;
+        return $this;
+    }
+
+    public function getCari()
+    {
+        return $this->cari;
+    }
+
+    public function setCari($cari)
+    {
+        $this->cari = $cari;
+        return $this;
+    }
+
+
 
     public function findByAgen($IDPerson)
     {
@@ -105,6 +144,8 @@ class AgenTravel extends Model
             ");
         }
 
+
+
         if ($this->IsAktif !== null) {
             $query->where('agt.IsAktif', $this->IsAktif);
         }
@@ -128,6 +169,75 @@ class AgenTravel extends Model
 
         return $query->get()->toArray();
     }
+
+
+    public function getAgenTravel($IDTravel, $IDCabang = null)
+    {
+        $query = DB::table($this->table.' as agt')
+            ->join('mstperson as p', 'p.IDPerson', '=', 'agt.IDPerson')
+            ->leftJoin('mstprov as prov', 'prov.IDProv', '=', 'agt.IDProv')
+            ->leftJoin('mstkab as kab', function ($join) {
+                $join->on('kab.IDKab', '=', 'agt.IDKab')
+                    ->on('kab.IDProv', '=', 'agt.IDProv');
+            })
+            ->leftJoin('mstkec as kec', function ($join) {
+                $join->on('kec.IDKec', '=', 'agt.IDKec')
+                    ->on('kec.IDKab', '=', 'agt.IDKab')
+                    ->on('kec.IDProv', '=', 'agt.IDProv');
+            })
+            ->leftJoin('mstdesa as desa', function ($join) {
+                $join->on('desa.IDDesa', '=', 'agt.IDDesa')
+                    ->on('desa.IDKec', '=', 'agt.IDKec')
+                    ->on('desa.IDKab', '=', 'agt.IDKab')
+                    ->on('desa.IDProv', '=', 'agt.IDProv');
+            })
+            ->leftJoin('mstcabang as c', 'c.IDTravel', '=', 'agt.IDTravel')
+            ->where('agt.IDTravel', $IDTravel)
+            ->where('agt.IsAktif', 1)
+            ->whereRaw("
+            IF(
+                agt.TglMulaiAgen IS NOT NULL
+                AND agt.TglAkhirAgen IS NOT NULL,
+                (NOW() BETWEEN agt.TglMulaiAgen AND agt.TglAkhirAgen),
+                NOW() >= agt.TglMulaiAgen
+            )
+        ")
+            ->select(
+                'agt.*',
+                'p.NamaJamaah as NamaAgen',
+                'prov.NamaProv',
+                'kab.NamaKab',
+                'kec.NamaKec',
+                'desa.NamaDesa'
+            );
+
+        if ($IDCabang !== null) {
+            $query->where('c.IDCabang', $IDCabang)
+                ->whereRaw("
+                IF(
+                    agt.LevelWilayah = 'Desa',
+                    (c.IDProv, c.IDKab, c.IDKec, c.IDDesa) = (agt.IDProv, agt.IDKab, agt.IDKec, agt.IDDesa),
+                    IF(
+                        agt.LevelWilayah = 'Kecamatan',
+                        (c.IDProv, c.IDKab, c.IDKec) = (agt.IDProv, agt.IDKab, agt.IDKec),
+                        IF(
+                            agt.LevelWilayah = 'Kabupaten',
+                            (c.IDProv, c.IDKab) = (agt.IDProv, agt.IDKab),
+                            IF(
+                                agt.LevelWilayah = 'Provinsi',
+                                c.IDProv = agt.IDProv,
+                                TRUE
+                            )
+                        )
+                    )
+                )
+              ");
+        }
+
+        return $query->get()->toArray();
+    }
+
+
 
 
 
@@ -268,11 +378,6 @@ class AgenTravel extends Model
             ->get();
     }
 
-    /**
-     * Find agent travel record for a given agen person and booking date.
-     * Replicates the CI query that joins agentravel with msttravel and location tables
-     * and checks whether the booking date falls between agent start/end dates.
-     */
     public function findAgentForAgenAndBooking($IDPersonAgen, $TanggalBooking)
     {
         return DB::table('agentravel as agt')
@@ -314,10 +419,6 @@ class AgenTravel extends Model
             })
             ->whereRaw('DATE(jp.TanggalBooking) >= agt.TglMulaiAgen')
             ->WhereRaw('DATE(jp.TanggalBooking) <= agt.TglAkhirAgen')
-            // ->where(function ($q) {
-            //     $q->whereNull('agt.TglAkhirAgen')
-            //         ->orWhereRaw('DATE(jp.TanggalBooking) <= agt.TglAkhirAgen');
-            // })
 
             ->where('agt.IDPerson', $IDPersonAgen)
             ->limit(1)

@@ -10,17 +10,10 @@ use App\Models\VoucherPerson;
 use App\Models\SistemSetting;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class PersonController extends Controller
 {
     use UploadFileTrait;
-
-    // const config('constants.PERSON_JAMAAH') = 'Jamaah';
-    // const config('constants.PERSON_AGEN') = 'Agen';
-    // const config('constants.PERSON_KELUARGA') = 'Keluarga';
-
-
 
     public function __construct(
         protected MstPerson $MstPerson,
@@ -28,10 +21,7 @@ class PersonController extends Controller
         protected SistemSetting $SistemSetting
     ) {}
 
-    /**
-     * GET /api/person/{IDPerson}/detail
-     * Mengambil detail person berdasarkan IDPerson
-     */
+
     public function detail($IDPerson)
     {
         $result = $this->MstPerson->getDetail($IDPerson);
@@ -49,10 +39,6 @@ class PersonController extends Controller
         ], 404);
     }
 
-    /**
-     * PUT /api/person
-     * Update data person dengan logging lokasi
-     */
     public function update(Request $request)
     {
         $data = $request->all();
@@ -76,7 +62,6 @@ class PersonController extends Controller
 
         $data['LastModified'] = now()->format('Y-m-d H:i:s');
 
-        // Prepare log
         $log = now()->format('H:i:s') . ' - update lokasi jamaah executed ' . PHP_EOL;
         $log .= 'Nama Jamaah : ' . $result->NamaJamaah . PHP_EOL;
         $log .= 'ID Jamaah : ' . $IDPerson . PHP_EOL;
@@ -107,10 +92,7 @@ class PersonController extends Controller
         ], 406);
     }
 
-    /**
-     * PUT /api/person/hapus
-     * Soft delete person (set IsAktif = 0)
-     */
+
     public function hapus(Request $request)
     {
         $IDPerson = $request->input('IDPerson');
@@ -214,11 +196,10 @@ class PersonController extends Controller
         $inserted = $this->MstPerson->insert($data);
 
         if ($inserted) {
-            // Kirim email verifikasi
             try {
                 $this->sendVerificationEmail($data);
 
-                // Proses voucher
+
                 $this->processVouchers($data);
 
                 return response()->json([
@@ -239,10 +220,6 @@ class PersonController extends Controller
         ], 500);
     }
 
-    /**
-     * GET /api/person/login
-     * Login person (jamaah/agen/keluarga)
-     */
     public function login(Request $request)
     {
         $StatusPerson = $request->query('StatusPerson');
@@ -331,10 +308,6 @@ class PersonController extends Controller
         ], 406);
     }
 
-    /**
-     * POST /api/person/verifikasi
-     * Verifikasi akun dengan kode verifikasi
-     */
     public function verifikasi(Request $request)
     {
         $IDPerson = $request->input('IDPerson');
@@ -355,10 +328,6 @@ class PersonController extends Controller
         ], 406);
     }
 
-    /**
-     * POST /api/person/forgotpass
-     * Request reset password via email
-     */
     public function forgotpass(Request $request)
     {
         $Email = $request->input('Email');
@@ -493,7 +462,8 @@ class PersonController extends Controller
         if (!$request->hasFile($param)) {
             return response()->json([
                 'status' => false,
-                'message' => 'field ' . $param . ' is required'
+                'message' => 'field ' . $param . ' is required',
+                'data'=> $request->hasFile($param)
             ], 406);
         }
 
@@ -529,11 +499,6 @@ class PersonController extends Controller
         ], 200);
     }
 
-    // ==================== PRIVATE HELPER METHODS ====================
-
-    /**
-     * Cancel register jika terjadi error
-     */
     private function cancelRegister($IDPerson)
     {
         $this->MstPerson->where('IDPerson', $IDPerson)->delete();
@@ -544,9 +509,6 @@ class PersonController extends Controller
         ], 401);
     }
 
-    /**
-     * Kirim email verifikasi
-     */
     private function sendVerificationEmail(array $data)
     {
         $appName = config('app.name');
@@ -561,9 +523,6 @@ class PersonController extends Controller
         });
     }
 
-    /**
-     * Kirim email forgot password
-     */
     private function sendForgotPasswordEmail($person)
     {
         $appName = config('app.name');
@@ -580,15 +539,13 @@ class PersonController extends Controller
         });
     }
 
-    /**
-     * Proses voucher untuk referral dan pendaftaran
-     */
+
     private function processVouchers(array $data)
     {
         $voucherSettings = $this->SistemSetting->getVoucherSettings();
 
         foreach ($voucherSettings as $setting) {
-            // Voucher referral untuk yang mereferensikan
+
             if (isset($data['IDPersonReferral'])
                 && $setting->KodeSetting == SistemSetting::KODE_VOUCHER_REFERRAL
                 && $setting->Value1 == 'AKTIF') {
@@ -604,7 +561,7 @@ class PersonController extends Controller
                 ]);
             }
 
-            // Voucher pendaftaran untuk yang mendaftar
+
             if ($setting->KodeSetting == SistemSetting::KODE_VOUCHER_PENDAFTARAN
                 && $setting->Value1 == 'AKTIF') {
 

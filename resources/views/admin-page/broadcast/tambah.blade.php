@@ -48,6 +48,10 @@
     </div>
 </div>
 
+@endsection
+
+@push('js')
+
 <script>
 $(document).ready(function() {
     const isEdit = $("#id").val();
@@ -90,7 +94,7 @@ $(document).ready(function() {
                 if (res.status) {
                     toast('success', res.message);
                     console.log(res);
-                    // window.location.href = res.redirect;
+                    window.location.href = res.redirect;
                 } else {
                     toast('error', res.message);
                 }
@@ -102,4 +106,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endsection
+@endpush

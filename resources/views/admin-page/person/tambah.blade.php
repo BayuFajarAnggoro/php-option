@@ -187,7 +187,8 @@
         </div>
     </div>
 
-
+@endsection
+@push('js')
     <script type="module">
         import "https://www.gstatic.com/firebasejs/7.16.1/firebase-app.js";
         import "https://www.gstatic.com/firebasejs/7.16.1/firebase-auth.js";
@@ -401,4 +402,4 @@
 
         })
     </script>
-@endsection
+@endpush

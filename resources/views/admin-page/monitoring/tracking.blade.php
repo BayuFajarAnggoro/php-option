@@ -2,6 +2,7 @@
 
 @section('content')
 
+@push('css')
 <style>
     .btn-tab {
         border-radius: 0;
@@ -16,6 +17,7 @@
         height: 600px;
     }
 </style>
+@endpush
 
 <div class="main-panel">
     <div class="content-wrapper pb-0">
@@ -49,6 +51,8 @@
     <!-- content-wrapper ends -->
 </div>
 
+@endsection
+@push('js')
 <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w&language=id&region=ID&callback=init">
 </script>
 
@@ -108,4 +112,4 @@
         }
     }
 </script>
-@endsection
+@endpush

@@ -99,7 +99,5 @@ class MstBanner extends Model
 
         return substr_replace($lastID, $newDigit, -7);
     }
-    // protected $casts = [
-    //     'IsAktif' => 'boolean',
-    // ];
+
 }

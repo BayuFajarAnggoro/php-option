@@ -24,7 +24,8 @@
 
                                 {{-- Tabel dan tombol Tambah --}}
                                 <div class="table-responsive mt-4">
-                                    <a href="{{ url('admin/Broadcast/tambah') }}" class="btn btn-primary float-right">Tambah</a>
+                                    <a href="{{ url('admin/Broadcast/tambah') }}"
+                                        class="btn btn-primary float-right">Tambah</a>
                                     <table id="datatable" class="table w-100">
                                         <thead class="bg-lightgray">
                                             <tr>
@@ -44,15 +45,12 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
         </div>
-        <!-- content-wrapper ends -->
-
-        <!-- partial -->
     </div>
+@endsection
 
+@push('js')
     <script>
         $(document).ready(function() {
             const table = $('#datatable').DataTable({
@@ -62,7 +60,9 @@
                 ajax: {
                     url: "{{ url('admin/Broadcast/get') }}",
                     type: "POST",
-                    data: {_token: '{{ csrf_token() }}'}
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    }
                 },
                 columns: [{
                         data: 'No',
@@ -137,7 +137,7 @@
                             error: function() {
                                 toast('error',
                                     'Data tidak dapat dihapus karena sudah digunakan transaksi'
-                                    );
+                                );
                             }
                         });
                     }
@@ -161,4 +161,4 @@
             }
         });
     </script>
-@endsection
+@endpush

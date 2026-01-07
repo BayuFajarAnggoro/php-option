@@ -6,165 +6,166 @@
     @endphp
 
 
-    <style>
-        .pac-container {
-            z-index: 999999;
-            display: block;
-        }
+    @push('css')
+        <style>
+            .pac-container {
+                z-index: 999999;
+                display: block;
+            }
 
-        .progress {
-            display: none !important;
-        }
+            .progress {
+                display: none !important;
+            }
 
-        .image-crop-modal {
-            display: none;
-            position: fixed;
-            z-index: 9999 !important;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.8) !important;
-            overflow: auto;
-        }
+            .image-crop-modal {
+                display: none;
+                position: fixed;
+                z-index: 9999 !important;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8) !important;
+                overflow: auto;
+            }
 
-        .image-crop-modal-content {
-            background-color: #ffffff !important;
-            margin: 3% auto;
-            padding: 25px;
-            border-radius: 8px;
-            width: 85%;
-            max-width: 800px;
-            max-height: 85vh;
-            overflow-y: auto;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            position: relative;
-        }
+            .image-crop-modal-content {
+                background-color: #ffffff !important;
+                margin: 3% auto;
+                padding: 25px;
+                border-radius: 8px;
+                width: 85%;
+                max-width: 800px;
+                max-height: 85vh;
+                overflow-y: auto;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+                position: relative;
+            }
 
-        .image-crop-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ddd;
-        }
+            .image-crop-modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #ddd;
+            }
 
-        .image-crop-modal-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin: 0;
-        }
+            .image-crop-modal-title {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin: 0;
+            }
 
-        .image-crop-close {
-            font-size: 28px;
-            font-weight: bold;
-            color: #aaa;
-            cursor: pointer;
-            border: none;
-            background: none;
-        }
+            .image-crop-close {
+                font-size: 28px;
+                font-weight: bold;
+                color: #aaa;
+                cursor: pointer;
+                border: none;
+                background: none;
+            }
 
-        .image-crop-close:hover,
-        .image-crop-close:focus {
-            color: #000;
-        }
+            .image-crop-close:hover,
+            .image-crop-close:focus {
+                color: #000;
+            }
 
-        .image-crop-container-wrapper {
-            max-height: 400px;
-            margin-bottom: 20px;
-            background-color: #f8f9fa;
-            padding: 10px;
-            border-radius: 4px;
-        }
+            .image-crop-container-wrapper {
+                max-height: 400px;
+                margin-bottom: 20px;
+                background-color: #f8f9fa;
+                padding: 10px;
+                border-radius: 4px;
+            }
 
-        #cropperImage {
-            max-width: 100%;
-            max-height: 400px;
-            display: block;
-            margin: 0 auto;
-        }
+            #cropperImage {
+                max-width: 100%;
+                max-height: 400px;
+                display: block;
+                margin: 0 auto;
+            }
 
-        .image-crop-modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            padding-top: 15px;
-            border-top: 1px solid #ddd;
-        }
+            .image-crop-modal-footer {
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+                padding-top: 15px;
+                border-top: 1px solid #ddd;
+            }
 
-        .image-preview {
-            max-width: 150px;
-            max-height: 150px;
-            border: 2px solid #ddd;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
+            .image-preview {
+                max-width: 150px;
+                max-height: 150px;
+                border: 2px solid #ddd;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
 
-        .image-preview:hover {
-            transform: scale(1.05);
-            border-color: #007bff;
-        }
+            .image-preview:hover {
+                transform: scale(1.05);
+                border-color: #007bff;
+            }
 
-        .quality-control {
-            margin-bottom: 15px;
-            padding: 15px;
-            background-color: #e9ecef;
-            border-radius: 4px;
-            border: 1px solid #dee2e6;
-        }
+            .quality-control {
+                margin-bottom: 15px;
+                padding: 15px;
+                background-color: #e9ecef;
+                border-radius: 4px;
+                border: 1px solid #dee2e6;
+            }
 
-        .quality-control label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #495057;
-        }
+            .quality-control label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: #495057;
+            }
 
-        .quality-slider {
-            width: 100%;
-            margin-bottom: 10px;
-            height: 6px;
-        }
+            .quality-slider {
+                width: 100%;
+                margin-bottom: 10px;
+                height: 6px;
+            }
 
-        .quality-value {
-            font-weight: bold;
-            color: #007bff;
-            font-size: 1.1em;
-        }
+            .quality-value {
+                font-weight: bold;
+                color: #007bff;
+                font-size: 1.1em;
+            }
 
-        /* Fix button styling */
-        .image-crop-modal .btn {
-            padding: 10px 20px;
-            border-radius: 4px;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
-            font-weight: 500;
-        }
+            /* Fix button styling */
+            .image-crop-modal .btn {
+                padding: 10px 20px;
+                border-radius: 4px;
+                border: none;
+                cursor: pointer;
+                font-size: 14px;
+                transition: all 0.3s;
+                font-weight: 500;
+            }
 
-        .image-crop-modal .btn-secondary {
-            background-color: #6c757d !important;
-            color: white !important;
-        }
+            .image-crop-modal .btn-secondary {
+                background-color: #6c757d !important;
+                color: white !important;
+            }
 
-        .image-crop-modal .btn-secondary:hover {
-            background-color: #5a6268 !important;
-        }
+            .image-crop-modal .btn-secondary:hover {
+                background-color: #5a6268 !important;
+            }
 
-        .image-crop-modal .btn-primary {
-            background-color: #007bff !important;
-            color: white !important;
-        }
+            .image-crop-modal .btn-primary {
+                background-color: #007bff !important;
+                color: white !important;
+            }
 
-        .image-crop-modal .btn-primary:hover {
-            background-color: #0056b3 !important;
-        }
-    </style>
-
+            .image-crop-modal .btn-primary:hover {
+                background-color: #0056b3 !important;
+            }
+        </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    @endpush
 
     <div class="main-panel">
         <div class="content-wrapper pb-0">
@@ -503,7 +504,8 @@
             </div>
         </div>
     </div>
-
+@endsection
+@push('js')
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
@@ -1099,4 +1101,4 @@
     <script async defer
         src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w&libraries=places&callback=initMap">
     </script>
-@endsection
+@endpush

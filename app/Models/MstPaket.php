@@ -841,4 +841,416 @@ class MstPaket extends Model
         }
         return $query->count();
     }
+
+    /**
+     * Get distinct kategori paket
+     */
+    public function getDistinctKategori()
+    {
+        return DB::table('mstpaket')
+            ->distinct()
+            ->pluck('KategoriPaket')
+            ->toArray();
+    }
+
+    /**
+     * Find paket by agen (simple list)
+     */
+    public function findByAgenPerson($IDPerson)
+    {
+        return self::findByAgen($IDPerson, false);
+    }
+
+    /**
+     * Find katalog paket by agen with filters and pagination
+     */
+    public function findKatalogAgen(
+        $IDPerson,
+        $page = 0,
+        $limit = 10,
+        $cari = null,
+        $IDTravel = null,
+        $KotaTujuan = null,
+        $TglBerangkat = null,
+        $KategoriPaket = null
+    ) {
+        // Get travel IDs for agen
+        $travels = DB::table('agentravel as agt')
+            ->select('agt.IDTravel')
+            ->where('agt.IDPerson', $IDPerson)
+            ->whereRaw("
+                (
+                    IF(
+                        agt.TglAkhirAgen IS NULL,
+                        NOW() >= agt.TglMulaiAgen,
+                        NOW() BETWEEN agt.TglMulaiAgen AND agt.TglAkhirAgen
+                    )
+                )
+            ")
+            ->where('agt.IsAktif', 1)
+            ->pluck('IDTravel')
+            ->toArray();
+
+        if (count($travels) === 0) {
+            return null;
+        }
+
+        $query = DB::table('mstpaket as pk')
+            ->join('msttravel as tv', 'tv.IDTravel', '=', 'pk.IDTravel')
+            ->selectRaw("
+                pk.*,
+                tv.NamaTravel,
+                IF(DATE(pk.TglMaxBooking) > CURDATE(), 1, 0) AS EnableBook,
+                (
+                    SELECT COUNT(*)
+                    FROM jamaahpaket jp
+                    WHERE jp.IDTravel = pk.IDTravel
+                      AND jp.IDPaket = pk.IDPaket
+                      AND jp.StatusJamaah IN ('Jamaah', 'Leader')
+                ) AS JumlahPeserta,
+                bt.Value AS BiayaTrip,
+                tv.TelpCP,
+                tv.NamaCP
+            ")
+            ->leftJoin('transaksipromo as pr', function ($join) {
+                $join->on('pr.IDTravel', '=', 'pk.IDTravel')
+                    ->on('pr.IDPaket', '=', 'pk.IDPaket')
+                    ->whereRaw('NOW() BETWEEN pr.TglMulai AND pr.TglBerakhir');
+            })
+            ->leftJoin('sistemsetting as bt', function ($join) {
+                $join->where('bt.KodeSetting', SistemSetting::KODE_BIAYA_TRIP);
+            })
+            ->whereIn('pk.IDTravel', $travels)
+            ->whereRaw("tv.TglBerlakuPPIU >= NOW()")
+            ->where('tv.IsVerified', 1)
+            ->where('tv.IsShow', 1)
+            ->where('tv.StatusAkun', 'Aktif')
+            ->whereRaw("
+                (
+                    (pk.TglBerangkat IS NULL OR DATE(pk.TglBerangkat) > CURDATE())
+                    AND
+                    (pk.TglPulang IS NULL OR DATE(pk.TglPulang) > CURDATE())
+                )
+            ")
+            ->where('pk.IsAktif', 1);
+
+        // Apply filters
+        if ($IDTravel) $query->where('pk.IDTravel', $IDTravel);
+        if ($KotaTujuan) $query->where('pk.KotaTujuan', 'like', "%{$KotaTujuan}%");
+        if ($TglBerangkat) $query->whereDate('pk.TglBerangkat', $TglBerangkat);
+        if ($KategoriPaket) $query->where('pk.KategoriPaket', $KategoriPaket);
+
+        if ($cari) {
+            $query->where(function ($q) use ($cari) {
+                $q->where('pk.Keterangan', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.Deskripsi', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.NarasiPaket', 'LIKE', "%{$cari}%")
+                    ->orWhere('tv.NamaTravel', 'LIKE', "%{$cari}%");
+            });
+        }
+
+        $query->orderBy('pk.TglBerangkat', 'ASC');
+
+        if ($limit > 0) {
+            $query->limit($limit)->offset($page * $limit);
+        }
+
+        return $query->get()->toArray();
+    }
+
+    /**
+     * Find monitoring paket by agen
+     */
+    public function findMonitoringAgen(
+        $IDPerson,
+        $page = 0,
+        $limit = 10,
+        $cari = null,
+        $IDTravel = null,
+        $KotaTujuan = null,
+        $TglBerangkat = null,
+        $KategoriPaket = null
+    ) {
+        $travels = DB::table('agentravel as at')
+            ->select('at.IDTravel')
+            ->where('at.IDPerson', $IDPerson)
+            ->whereRaw("
+            (
+                IF(
+                    at.TglAkhirAgen IS NULL,
+                    NOW() >= at.TglMulaiAgen,
+                    NOW() BETWEEN at.TglMulaiAgen AND at.TglAkhirAgen
+                )
+            )
+            AND at.IsAktif = 1
+        ")
+            ->pluck('IDTravel')
+            ->toArray();
+
+        if (count($travels) === 0) {
+            return null;
+        }
+
+        $query = DB::table('mstpaket as pk')
+            ->join('msttravel as tv', 'tv.IDTravel', '=', 'pk.IDTravel')
+            ->selectRaw("
+                pk.*,
+                tv.NamaTravel,
+                IF(DATE(pk.TglMaxBooking) > CURDATE(), 1, 0) AS EnableBook,
+                (
+                    SELECT COUNT(*)
+                    FROM jamaahpaket jp
+                    WHERE jp.IDTravel = pk.IDTravel
+                      AND jp.IDPaket = pk.IDPaket
+                      AND jp.StatusJamaah IN ('Jamaah', 'Leader')
+                ) AS JumlahPeserta,
+                bt.Value AS BiayaTrip,
+                tv.TelpCP,
+                tv.NamaCP
+            ")
+            ->leftJoin('transaksipromo as pr', function ($join) {
+                $join->on('pr.IDTravel', '=', 'pk.IDTravel')
+                    ->on('pr.IDPaket', '=', 'pk.IDPaket')
+                    ->whereRaw('NOW() BETWEEN pr.TglMulai AND pr.TglBerakhir');
+            })
+            ->leftJoin('sistemsetting as bt', function ($join) {
+                $join->where('bt.KodeSetting', SistemSetting::KODE_BIAYA_TRIP);
+            })
+            ->whereIn('pk.IDTravel', $travels)
+            ->whereRaw("(tv.TglBerlakuPPIU >= NOW() AND tv.IsVerified = 1 AND tv.StatusAkun = 'Aktif')")
+            ->whereRaw("(pk.TglBerangkat IS NOT NULL AND (pk.TglPulang IS NULL OR DATE(pk.TglPulang) > CURDATE()))");
+
+        // Apply filters
+        if ($IDTravel) $query->where('pk.IDTravel', $IDTravel);
+        if ($KotaTujuan) $query->where('pk.KotaTujuan', 'like', "%{$KotaTujuan}%");
+        if ($TglBerangkat) $query->whereDate('pk.TglBerangkat', $TglBerangkat);
+        if ($KategoriPaket) $query->where('pk.KategoriPaket', $KategoriPaket);
+
+        if ($cari) {
+            $query->where(function ($q) use ($cari) {
+                $q->where('pk.Keterangan', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.Deskripsi', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.NarasiPaket', 'LIKE', "%{$cari}%")
+                    ->orWhere('tv.NamaTravel', 'LIKE', "%{$cari}%");
+            });
+        }
+
+        $query->orderBy('pk.TglBerangkat', 'ASC');
+
+        if ($limit > 0) {
+            $query->limit($limit)->offset($page * $limit);
+        }
+
+        return $query->get()->toArray();
+    }
+
+    /**
+     * Find history paket by agen
+     */
+    public function findHistoryAgen(
+        $IDPerson,
+        $page = 0,
+        $limit = 10,
+        $cari = null,
+        $IDTravel = null,
+        $KotaTujuan = null,
+        $TglBerangkat = null,
+        $KategoriPaket = null
+    ) {
+        $travels = DB::table('agentravel as at')
+            ->select('at.IDTravel')
+            ->where('at.IDPerson', $IDPerson)
+            ->pluck('IDTravel')
+            ->toArray();
+
+        if (count($travels) === 0) {
+            return null;
+        }
+
+        $query = DB::table('mstpaket as pk')
+            ->join('msttravel as tv', 'tv.IDTravel', '=', 'pk.IDTravel')
+            ->selectRaw("
+                pk.*,
+                tv.NamaTravel,
+                IF(DATE(pk.TglMaxBooking) > CURDATE(), 1, 0) AS EnableBook,
+                (
+                    SELECT COUNT(*)
+                    FROM jamaahpaket jp
+                    WHERE jp.IDTravel = pk.IDTravel
+                      AND jp.IDPaket = pk.IDPaket
+                      AND jp.StatusJamaah IN ('Jamaah', 'Leader')
+                ) AS JumlahPeserta,
+                bt.Value AS BiayaTrip,
+                tv.TelpCP,
+                tv.NamaCP
+            ")
+            ->leftJoin('transaksipromo as pr', function ($join) {
+                $join->on('pr.IDTravel', '=', 'pk.IDTravel')
+                    ->on('pr.IDPaket', '=', 'pk.IDPaket')
+                    ->whereRaw('NOW() BETWEEN pr.TglMulai AND pr.TglBerakhir');
+            })
+            ->leftJoin('sistemsetting as bt', function ($join) {
+                $join->where('bt.KodeSetting', SistemSetting::KODE_BIAYA_TRIP);
+            })
+            ->whereIn('pk.IDTravel', $travels)
+            ->whereRaw("(tv.TglBerlakuPPIU >= NOW() AND tv.IsVerified = 1 AND tv.StatusAkun = 'Aktif')")
+            ->whereRaw("
+            (
+                (pk.TglBerangkat IS NOT NULL AND DATE(pk.TglBerangkat) < CURDATE())
+                AND
+                (pk.TglPulang IS NOT NULL AND DATE(pk.TglPulang) <= CURDATE())
+            )
+        ");
+
+        // Apply filters
+        if ($IDTravel) $query->where('pk.IDTravel', $IDTravel);
+        if ($KotaTujuan) $query->where('pk.KotaTujuan', 'like', "%{$KotaTujuan}%");
+        if ($TglBerangkat) $query->whereDate('pk.TglBerangkat', $TglBerangkat);
+        if ($KategoriPaket) $query->where('pk.KategoriPaket', $KategoriPaket);
+
+        if ($cari) {
+            $query->where(function ($q) use ($cari) {
+                $q->where('pk.Keterangan', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.Deskripsi', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.NarasiPaket', 'LIKE', "%{$cari}%")
+                    ->orWhere('tv.NamaTravel', 'LIKE', "%{$cari}%");
+            });
+        }
+
+        $query->orderBy('pk.TglBerangkat', 'ASC');
+
+        if ($limit > 0) {
+            $query->limit($limit)->offset($page * $limit);
+        }
+
+        return $query->get()->toArray();
+    }
+
+    /**
+     * Find katalog paket public with filters
+     */
+    public function findKatalogPublic(
+        $page = 0,
+        $limit = 10,
+        $cari = null,
+        $IDTravel = null,
+        $KotaTujuan = null,
+        $TglBerangkat = null,
+        $KategoriPaket = null
+    ) {
+        $query = DB::table('mstpaket as pk')
+            ->join('msttravel as tv', 'tv.IDTravel', '=', 'pk.IDTravel')
+            ->selectRaw("
+                pk.*,
+                tv.NamaTravel,
+                IF(DATE(pk.TglMaxBooking) > CURDATE(), 1, 0) AS EnableBook,
+                (
+                    SELECT COUNT(*)
+                    FROM jamaahpaket jp
+                    WHERE jp.IDTravel = pk.IDTravel
+                      AND jp.IDPaket = pk.IDPaket
+                      AND jp.StatusJamaah IN ('Jamaah', 'Leader')
+                ) AS JumlahPeserta,
+                bt.Value AS BiayaTrip,
+                tv.TelpCP,
+                tv.NamaCP
+            ")
+            ->leftJoin('transaksipromo as pr', function ($join) {
+                $join->on('pr.IDTravel', '=', 'pk.IDTravel')
+                    ->on('pr.IDPaket', '=', 'pk.IDPaket')
+                    ->whereRaw('NOW() BETWEEN pr.TglMulai AND pr.TglBerakhir');
+            })
+            ->leftJoin('sistemsetting as bt', function ($join) {
+                $join->where('bt.KodeSetting', SistemSetting::KODE_BIAYA_TRIP);
+            })
+            ->whereRaw("tv.TglBerlakuPPIU >= NOW()")
+            ->where('tv.IsVerified', 1)
+            ->where('tv.IsShow', 1)
+            ->where('tv.StatusAkun', 'Aktif')
+            ->whereRaw("
+                (
+                    (pk.TglBerangkat IS NULL OR DATE(pk.TglBerangkat) > CURDATE())
+                    AND
+                    (pk.TglPulang IS NULL OR DATE(pk.TglPulang) > CURDATE())
+                )
+            ")
+            ->where('pk.IsAktif', 1);
+
+        // Apply filters
+        if ($IDTravel) $query->where('pk.IDTravel', $IDTravel);
+        if ($KotaTujuan) $query->where('pk.KotaTujuan', 'like', "%{$KotaTujuan}%");
+        if ($TglBerangkat) $query->whereDate('pk.TglBerangkat', $TglBerangkat);
+        if ($KategoriPaket) $query->where('pk.KategoriPaket', $KategoriPaket);
+
+        if ($cari) {
+            $query->where(function ($q) use ($cari) {
+                $q->where('pk.Keterangan', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.Deskripsi', 'LIKE', "%{$cari}%")
+                    ->orWhere('pk.NarasiPaket', 'LIKE', "%{$cari}%")
+                    ->orWhere('tv.NamaTravel', 'LIKE', "%{$cari}%");
+            });
+        }
+
+        $query->orderBy('pk.TglBerangkat', 'ASC');
+
+        if ($limit > 0) {
+            $query->limit($limit)->offset($page * $limit);
+        }
+
+        return $query->get()->toArray();
+    }
+
+    /**
+     * Get detail paket with all related info
+     */
+    public function getDetailPaket($IDTravel, $IDPaket, $IDPerson = null)
+    {
+        $result = self::detail($IDTravel, $IDPaket);
+
+        if (!$result) {
+            return null;
+        }
+
+        $result = (array)$result;
+
+        // Add contact info
+        $result['NoHPLeader'] = $result['TelpCP'] ?? null;
+        $result['NamaLeader'] = $result['NamaCP'] ?? '-';
+
+        // Generate WhatsApp text
+        $tglBerangkat = isset($result['TglBerangkat']) ? date('d-m-Y', strtotime($result['TglBerangkat'])) : '-';
+        $result['TextWA'] = "Assalamualaikum kak 🙏\n\n" .
+            "Saya ingin bertanya mengenai paket Umrah/Haji berikut:\n\n" .
+            "📌 Nama Paket: " . ($result['NamaPaket'] ?? '-') . "\n" .
+            "📌 Nama Travel: " . ($result['NamaTravel'] ?? '-') . "\n" .
+            "📌 Tanggal Keberangkatan: " . $tglBerangkat . "\n\n" .
+            "Mohon bantu informasinya ya kak 😊\n\n" .
+            "Terima kasih...";
+
+        // Get testimoni if IDPerson provided
+        if ($IDPerson) {
+            $testimoni = app(JamaahPaket::class)->getDetail($IDTravel, $IDPaket, $IDPerson);
+            $result['RatingTestimoni'] = $testimoni['RatingTestimoni'] ?? 0;
+            $result['NarasiTestimoni'] = $testimoni['NarasiTestimoni'] ?? '';
+            $result['TanggalTestimoni'] = $testimoni['TanggalTestimoni'] ?? '';
+        } else {
+            $result['RatingTestimoni'] = 0;
+            $result['NarasiTestimoni'] = '';
+            $result['TanggalTestimoni'] = '';
+        }
+
+        // Get average rating and review count
+        $avgTestimoni = app(JamaahPaket::class)->getAvgTestimoni($IDTravel);
+        $result['AvgRating'] = round($avgTestimoni->avgRating ?? 0, 1);
+        $result['JmlJamaah'] = (int)($avgTestimoni->jmlJamaah ?? 0);
+        $result['JmlReviewer'] = (int)($avgTestimoni->jmlReviewer ?? 0);
+
+        // Get syarat paket
+        $result['syaratPaket'] = self::getSyaratPaket($IDTravel, $IDPaket);
+
+        // Get travel detail
+        $result['travel'] = app(MstTravel::class)->detail($IDTravel);
+
+        return $result;
+    }
 }

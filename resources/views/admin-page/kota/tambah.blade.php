@@ -62,7 +62,9 @@ $edit = isset($data);
         </div>
     </div>
 </div>
+@endsection
 
+@push('js')
 <script>
     $(document).ready(function () {
 
@@ -132,4 +134,4 @@ $edit = isset($data);
     });
 </script>
 
-@endsection
+@endpush

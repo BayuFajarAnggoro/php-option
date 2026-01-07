@@ -119,8 +119,9 @@
     </div>
     <!-- content-wrapper ends -->
 </div>
+@endsection
 
-
+@push('js')
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
     $(document).ready(function() {
@@ -202,4 +203,6 @@
         }
     });
 </script>
-@endsection
+
+@endpush
+

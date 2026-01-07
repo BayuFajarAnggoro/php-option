@@ -6,12 +6,14 @@
         $edit = isset($banner?->KodeBanner);
     @endphp
 
+    @push('css')
     <style>
         .table-sm th,
         .table-sm td {
             padding: 0px 2px;
         }
     </style>
+    @endpush
 
     <div class="main-panel">
         <div class="content-wrapper pb-0">
@@ -189,6 +191,8 @@
         </div>
     </div>
 
+@endsection
+@push('js')
     <script>
         $(document).ready(function() {
             let tarif = 0;
@@ -351,4 +355,4 @@
         });
     </script>
 
-@endsection
+@endpush

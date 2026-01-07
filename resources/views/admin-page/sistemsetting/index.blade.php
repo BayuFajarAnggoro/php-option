@@ -2,12 +2,15 @@
 @extends('layouts.master')
 
 @section('content')
+
+@push('css')
 <style>
 .badge {
     font-size: 12px!important;
     padding: .3rem .3rem!important;
 }
 </style>
+@endpush
 
     <div class="main-panel">
         <div class="content-wrapper pb-0">
@@ -97,7 +100,8 @@
         </div>
     </div>
 
-
+@endsection
+@push('js')
     <script>
         $(document).ready(function() {
 
@@ -224,4 +228,4 @@
             });
         }
     </script>
-@endsection
+@endpush

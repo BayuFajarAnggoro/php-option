@@ -28,10 +28,6 @@ class DokumenTravel extends Model
         'VerifyDate'
     ];
 
-    // protected $casts = [
-    //     'TglDokumen' => 'datetime',
-    //     'VerifyDate' => 'datetime',
-    // ];
 
     public function generateID()
     {

@@ -2,6 +2,7 @@
 
 @section('content')
 
+@push('css')
 <!-- partial -->
 <style>
     .btn-tab {
@@ -13,6 +14,7 @@
         color: black !important;
     }
 </style>
+@endpush
 
 <div class="main-panel">
     <div class="content-wrapper pb-0">
@@ -85,6 +87,8 @@
     </div> {{-- content-wrapper --}}
 </div> {{-- main-panel --}}
 
+@endsection
+@push('js')
 <script>
     $(document).ready(function() {
         const type = "{{ $type }}";
@@ -140,4 +144,4 @@
         });
     });
 </script>
-@endsection
+@endpush

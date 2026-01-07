@@ -2,6 +2,7 @@
 
 @section('content')
 
+@push('css')
 <style>
     .btn-tab {
         border-radius: 0;
@@ -12,7 +13,7 @@
         color: black !important;
     }
 </style>
-
+@endpush
 <div class="main-panel">
     <div class="content-wrapper pb-0">
         <a href="{{ url('admin/Monitoring') }}" class="btn btn-primary btn-sm mb-2">
@@ -57,6 +58,8 @@
     <!-- content-wrapper ends -->
 </div>
 
+@endsection
+@push('js')
 <script>
 $(document).ready(function() {
     //datatables
@@ -103,4 +106,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endsection
+@endpush

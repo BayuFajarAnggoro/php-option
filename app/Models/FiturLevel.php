@@ -26,13 +26,6 @@ class FiturLevel extends Model
         'PrintData'
     ];
 
-    // protected $casts = [
-    //     'ViewData' => 'boolean',
-    //     'AddData' => 'boolean',
-    //     'EditData' => 'boolean',
-    //     'DeleteData' => 'boolean',
-    //     'PrintData' => 'boolean',
-    // ];
 
      public function getMenuByLevel($levelId)
     {

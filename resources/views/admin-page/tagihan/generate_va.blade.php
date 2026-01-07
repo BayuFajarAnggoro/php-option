@@ -2,11 +2,14 @@
 
 @section('content')
 
+@push('css')
  <style>
      p {
          margin: 0;
      }
  </style>
+@endpush
+
 
 <div class="main-panel">
     <div class="content-wrapper pb-0">
@@ -77,6 +80,8 @@
     <!-- content-wrapper ends -->
 </div>
 
+@endsection
+@push('js')
 <script>
     $(document).ready(function() {
         $("#copyButton").click(function() {
@@ -90,4 +95,4 @@
     });
 </script>
 
-@endsection
+@endpush

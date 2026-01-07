@@ -93,6 +93,8 @@
         </div>
     </div>
 
+@endsection
+@push('js')
     <script>
         $(document).ready(function() {
             $('.nominal').on('keyup', function() {
@@ -134,4 +136,4 @@
             });
         });
     </script>
-@endsection
+@endpush

@@ -7,7 +7,6 @@ use App\Models\MstPaket;
 use App\Models\MstCabang;
 use App\Models\MstPerson;
 use App\Models\MstTravel;
-use App\Models\HotelPaket;
 use App\Models\JamaahPaket;
 use App\Models\SyaratPaket;
 use App\Models\TrKasTravel;
@@ -216,8 +215,6 @@ class LaporanController extends Controller
             $where[] = ['mstpaket.TglPulang', '<=', $TglPulang];
         }
 
-
-        // dd($where);
         $list = $this->MstPaket->getDatatablesMonitor($where);
 
         $data = [];
@@ -235,13 +232,6 @@ class LaporanController extends Controller
             ], true);
             $data[] = $row;
         }
-
-        // Log::error([
-        //     "draw" => $request->post('draw'),
-        //     "recordsTotal" => $this->MstPaket->countAllMonitor(),
-        //     "recordsFiltered" => $this->MstPaket->countFilteredMonitor($where),
-        //     "data" => $data,
-        // ]);
 
         return response()->json([
             "draw" => $request->post('draw'),
@@ -320,18 +310,14 @@ class LaporanController extends Controller
 
         $where = [];
 
-        // Kredit > 0
         $where[] = ['Kredit', '>', 0];
 
-        // IsVerified = 1
         $where[] = ['trkastravel.IsVerified', '=', 1];
 
-        // filter Level admin travel
         if ($this->IDTravel) {
             $where[] = ['trkastravel.IDTravel', '=', $this->IDTravel];
         }
 
-        // filter tanggal
         if ($TglAwal) {
             $where[] = ['trkastravel.TanggalTransaksi', '>=', $TglAwal];
         }
@@ -340,7 +326,6 @@ class LaporanController extends Controller
             $where[] = ['trkastravel.TanggalTransaksi', '<=', $TglAkhir];
         }
 
-        // filter cabang
         if ($IDCabang) {
             $where[] = ['trkastravel.IDCabang', '=', $IDCabang];
         }
@@ -370,16 +355,12 @@ class LaporanController extends Controller
         $TglAkhir = $request->post('endDate');
         $IDCabang = $request->post('cb');
 
-        // $query = TrkasTravel::where('IsVerified', 1);
-
         $where[] = ['trkastravel.IsVerified', '=', 1];
 
-        // filter level admin travel
         if ($this->IDTravel) {
             $where[] = ['trkastravel.IDTravel', '=', $this->IDTravel];
         }
 
-        // filter tanggal transaksi
         if ($TglAwal) {
             $where[] = ['trkastravel.TanggalTransaksi', '>=', $TglAwal];
         }
@@ -388,7 +369,6 @@ class LaporanController extends Controller
             $where[] = ['trkastravel.TanggalTransaksi', '<=', $TglAkhir];
         }
 
-        // filter cabang
         if ($IDCabang) {
             $where[] = ['trkastravel.IDCabang', '=', $IDCabang];
         }

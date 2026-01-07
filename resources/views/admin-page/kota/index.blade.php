@@ -35,10 +35,9 @@
             </div>
         </div>
     </div>
+@endsection
 
-
-
-
+@push('js')
     <script>
         $(document).ready(function() {
 
@@ -125,7 +124,7 @@
                             error: function() {
                                 toast('error',
                                     'Data tidak dapat dihapus karena berhubungan dengan data lain'
-                                    );
+                                );
                             }
                         });
                     }
@@ -134,4 +133,4 @@
 
         });
     </script>
-@endsection
+@endpush

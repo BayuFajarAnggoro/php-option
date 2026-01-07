@@ -6,22 +6,24 @@
         $edit = isset($jamaah?->IDPerson);
     @endphp
 
-    <style>
-        select[readonly].select2-hidden-accessible+.select2-container {
-            pointer-events: none;
-            touch-action: none;
-        }
+    @push('css')
+        <style>
+            select[readonly].select2-hidden-accessible+.select2-container {
+                pointer-events: none;
+                touch-action: none;
+            }
 
-        select[readonly].select2-hidden-accessible+.select2-container .select2-selection {
-            background: #eee;
-            box-shadow: none;
-        }
+            select[readonly].select2-hidden-accessible+.select2-container .select2-selection {
+                background: #eee;
+                box-shadow: none;
+            }
 
-        select[readonly].select2-hidden-accessible+.select2-container .select2-selection__arrow,
-        select[readonly].select2-hidden-accessible+.select2-container .select2-selection__clear {
-            display: none;
-        }
-    </style>
+            select[readonly].select2-hidden-accessible+.select2-container .select2-selection__arrow,
+            select[readonly].select2-hidden-accessible+.select2-container .select2-selection__clear {
+                display: none;
+            }
+        </style>
+    @endpush
 
     <div class="main-panel">
         <div class="content-wrapper pb-0">
@@ -223,7 +225,9 @@
 
         </div>
     </div>
+@endsection
 
+@push('js')
     <script>
         $(document).ready(function() {
             let doc_index = 0;
@@ -377,5 +381,4 @@
 
         });
     </script>
-
-@endsection
+@endpush

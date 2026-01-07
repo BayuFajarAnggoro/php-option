@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Models\MstBanner;
 use App\Models\MstKonten;
 use App\Models\ServerLog;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
 
 class SliderController extends Controller
 {
@@ -36,7 +34,7 @@ class SliderController extends Controller
     {
         return view('admin-page.slider.tambah', [
             'menu' => 'Manajemen Slider',
-            'KodeBanner' => $this->banner->generateID(), // pastikan ada method generateID di model
+            'KodeBanner' => $this->banner->generateID(),
         ]);
     }
 
@@ -61,7 +59,6 @@ class SliderController extends Controller
             'JenisKonten' => $this->JenisKonten
         ];
 
-        // Upload & validasi gambar
         if ($request->hasFile('slider')) {
 
             $upload = $this->doUpload(
@@ -80,7 +77,6 @@ class SliderController extends Controller
 
             $insertData['GambarKonten'] = $upload;
 
-            // Hapus gambar lama jika update
             if ($isUpdate) {
                 $konten = MstKonten::find($IDKonten);
                 if ($konten && $konten->GambarKonten) {
@@ -94,11 +90,9 @@ class SliderController extends Controller
                     'message' => 'Gambar tidak boleh kosong',
                 ]);
             }
-            // jika update tanpa upload baru, biarkan tetap menggunakan gambar lama
         }
 
         if ($isUpdate) {
-            // Update data
             MstKonten::where('IDKonten', $IDKonten)->update($insertData);
 
             (new ServerLog)->insertLog($IDKonten, 'Edit', 'Slider');
@@ -109,7 +103,6 @@ class SliderController extends Controller
                 'redirect' => url('admin/Slider')
             ]);
         } else {
-            // Tambah data baru
             $insertData['IDKonten'] = MstKonten::generateIDKonten();
             $insertData['IsAktif'] = 1;
             $insertData['TanggalKonten'] = now();
@@ -190,26 +183,11 @@ class SliderController extends Controller
 
         if ($IDKatKonten) {
             $this->konten->setIDKatKonten($IDKatKonten);
-            // $query->where('IDKatKonten', $IDKatKonten);
         }
 
         $list = $this->konten
             ->setJenisKonten($this->JenisKonten)
             ->get_datatables();
-
-        // if ($request->post('search.value')) {
-        //     $search = $request->post('search.value');
-        //     $query->where(function ($q) use ($search) {
-        //         $q->where('NamaKonten', 'like', "%$search%")
-        //             ->orWhere('GambarKonten', 'like', "%$search%");
-        //     });
-        // }
-
-        // $totalData = $query->count();
-
-        // if ($request->post('length') != -1) {
-        //     $query->skip($request->post('start'))->take($request->post('length'));
-        // }
 
         $data = [];
         $no = $request->post('start');

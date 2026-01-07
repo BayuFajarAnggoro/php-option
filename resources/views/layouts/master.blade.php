@@ -43,6 +43,7 @@
     <script src="{{ asset('assets/admin-page/vendors/js/vendor.bundle.base.js') }}"></script>
     <!-- endinject -->
 
+    @stack('css')
     <style>
         .hidden { display: none; }
     </style>
@@ -179,6 +180,8 @@
         @include($scripts)
     @endif
 @endif
+
+@stack('js')
 
 </body>
 </html>

@@ -622,6 +622,7 @@ class JamaahPaket extends Model
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
+            Log::error("Error registerJamaah: " . $th->getMessage());
             return false;
         }
     }
@@ -659,22 +660,4 @@ class JamaahPaket extends Model
             ])
             ->first();
     }
-
-    // protected $casts = [
-    //     'TanggalBooking' => 'datetime',
-    //     'TglAwalTrack' => 'datetime',
-    //     'TglAkhirTrack' => 'datetime',
-    //     'VerifyPaidDate' => 'datetime',
-    //     'TanggalInvoice' => 'datetime',
-    //     'TanggalTestimoni' => 'date',
-    //     'IsPaid' => 'boolean',
-    //     'IsAlert' => 'boolean',
-    //     'JumlahTrip' => 'integer',
-    //     'InfoTagihan' => 'float',
-    //     'InfoTerbayar' => 'float',
-    //     'InfoSisaTagihan' => 'float',
-    //     'NominalPaid' => 'float',
-    //     'PotonganVoucher' => 'double',
-    //     'RatingTestimoni' => 'float',
-    // ];
 }

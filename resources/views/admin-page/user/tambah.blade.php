@@ -150,6 +150,10 @@
     </div>
 </div>
 
+
+@endsection
+@push('js')
+
 <script>
     // const baseURL = "{{ url('/') }}/";
 
@@ -185,5 +189,4 @@
     });
 </script>
 
-
-@endsection
+@endpush

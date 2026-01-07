@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Auth;
 class AgenController extends Controller
 {
     use UploadFileTrait;
-
     protected $IDTravel;
 
     public function __construct(
@@ -390,12 +389,6 @@ class AgenController extends Controller
             $data[] = $row;
         }
 
-    //    Log::info('Data Agen Travel', [
-    //         'draw' => $draw,
-    //         'recordsTotal' => $this->AgenTravel->count_all(),
-    //         'recordsFiltered' => $this->AgenTravel->count_filtered(),
-    //         'data' => $list
-    //     ]);
         return response()->json([
             'draw'            => $draw,
             'recordsTotal'    => $this->AgenTravel->count_all(),

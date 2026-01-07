@@ -93,7 +93,12 @@ class Pengumuman extends Model
         return $query->get();
     }
 
-    public function count_all()
+    public function count_all($where = [])
+    {
+        return DB::table($this->table)->whereRaw($where)->count();
+    }
+
+    public function countAll()
     {
         $query = DB::table('pengumuman as pm')
             ->leftJoin('mstperson as p', 'p.IDPerson', '=', 'pm.IDPerson')
@@ -134,7 +139,7 @@ class Pengumuman extends Model
         return $query->count();
     }
 
-    private function datatablesQuery( $where)
+    private function datatablesQuery($where)
     {
         $query = DB::table('pengumuman')
             ->selectRaw('
@@ -166,7 +171,7 @@ class Pengumuman extends Model
         return $query;
     }
 
-    public function get_datatables( $where = [])
+    public function get_datatables($where = [])
     {
         $query = $this->datatablesQuery($where);
 
@@ -225,5 +230,39 @@ class Pengumuman extends Model
         return DB::table('pengumuman')
             ->orderByDesc('IDPengumuman')
             ->value('IDPengumuman');
+    }
+
+    public function savePengumuman($IDPaket,$IDTravel,$Isi,  $SomePerson = null)
+    {
+        if (!$IDTravel || !$IDPaket) {
+            return false;
+        }
+
+        if ($SomePerson !== null && is_array($SomePerson)) {
+
+            $insertData = [];
+            foreach ($SomePerson as $IDPerson) {
+                $insertData[] = [
+                    'IDTravel' => $IDTravel,
+                    'IDPaket'  => $IDPaket,
+                    'IDPerson' => $IDPerson,
+                    'Isi'      => $Isi,
+                    'DiBaca'   => 0,
+                ];
+            }
+
+            $inserted = DB::table($this->table)->insert($insertData);
+
+            return $inserted && count($insertData) === count($SomePerson);
+        }
+
+        $inserted = DB::table($this->table)->insert([
+            'IDTravel' => $IDTravel,
+            'IDPaket'  => $IDPaket,
+            'Isi'      => $Isi,
+            'DiBaca'   => 0,
+        ]);
+
+        return $inserted;
     }
 }

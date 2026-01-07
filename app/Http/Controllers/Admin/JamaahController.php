@@ -353,7 +353,6 @@ class JamaahController extends Controller
     {
         $where = [
             'jamaahpaket.IDTravel' => $this->IDTravel,
-            // 'DATE(mstpaket.TglBerangkat) > ' => date('Y-m-d'),
             'whereDate' => ['mstpaket.TglBerangkat', '>', date('Y-m-d')],
         ];
 

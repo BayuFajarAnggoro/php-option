@@ -29,7 +29,6 @@ class HomeController extends Controller
 
     public function index(Request $request)
     {
-        // Filter jenis paket
         $type = $request->query('type', '');
 
         $wherePaket = ['IsAktif' => 1];

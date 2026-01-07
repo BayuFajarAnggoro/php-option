@@ -50,6 +50,8 @@
         </div>
     </div>
 
+@endsection
+@push('js')
     <script>
         $(document).ready(function(){
             $('#form-default').submit(function(e){
@@ -67,4 +69,4 @@
         });
     </script>
 
-@endsection
+@endpush

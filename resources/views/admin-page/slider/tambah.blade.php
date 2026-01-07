@@ -58,11 +58,16 @@
     </div><!-- content-wrapper ends -->
 </div><!-- main-panel ends -->
 
+@push('css')
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css" />
+@endpush
 
+@endsection
+@push('js')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js"></script>
+
 <script>
 $(document).ready(function() {
     $('.dropify').dropify();
@@ -191,4 +196,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endsection
+@endpush

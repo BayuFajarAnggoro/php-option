@@ -2,6 +2,7 @@
 
 @section('content')
 
+@push('css')
 <style>
     .btn-tab {
         border-radius: 0;
@@ -12,8 +13,11 @@
         color: black !important;
     }
 </style>
+@endpush
 
-@php $AdminPusat = Auth::user()->IDTravel == '' ? true : false; @endphp
+@php
+$AdminPusat = Auth::user()->IDTravel == '' ? true : false;
+@endphp
 
 <div class="main-panel">
     <div class="content-wrapper pb-0">
@@ -82,7 +86,8 @@
     </div> {{-- content-wrapper --}}
 </div> {{-- main-panel --}}
 
-
+@endsection
+@push('js')
 <script>
 $(document).ready(function() {
     $("#form-default").submit(function(e) {
@@ -113,4 +118,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endsection
+@endpush

@@ -5,14 +5,11 @@ namespace App\Http\Controllers\Admin;
 use Carbon\Carbon;
 use App\Models\Lokasi;
 use App\Models\MstCabang;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Models\ServerLog;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
 
 class CabangController extends Controller
 {

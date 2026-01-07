@@ -45,11 +45,4 @@ class SyaratPaket extends Model
 
         return (int)$lastID + 1;
     }
-
-    // Relasi ke mstpaket
-    // public function paket()
-    // {
-    //     return $this->belongsTo(MstPaket::class, 'IDPaket', 'IDPaket')
-    //                 ->whereColumn('syaratpaket.IDTravel', 'mstpaket.IDTravel');
-    // }
 }

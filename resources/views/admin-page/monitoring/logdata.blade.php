@@ -2,6 +2,7 @@
 
 @section('content')
 
+@push('css')
 <style>
     .btn-tab {
         border-radius: 0;
@@ -16,6 +17,7 @@
         height: 600px;
     }
 </style>
+@endpush
 
 <div class="main-panel">
     <div class="content-wrapper pb-0">
@@ -39,8 +41,11 @@
                 </div>
             </div>
         </div>
-    </div> {{-- content-wrapper --}}
-</div> {{-- main-panel --}}
+    </div>
+</div>
+
+@endsection
+@push('js')
 
 <script async defer
         src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w&language=id&region=ID&callback=init">
@@ -69,7 +74,7 @@
                 path: "M-10,0a10,10 0 1,0 20,0a10,10 0 1,0 -20,0",
                 anchor: new google.maps.Point(12, 17),
                 fillOpacity: 1,
-                fillColor: "red", // default, akan diganti per jamaah
+                fillColor: "red",
                 strokeWeight: 2,
                 strokeColor: "white",
                 scale: 0.8,
@@ -80,7 +85,7 @@
                 clearMap();
 
                 let pathCoordinates = [];
-                bounds = new google.maps.LatLngBounds(); // reset bounds
+                bounds = new google.maps.LatLngBounds();
 
                 dataJamaah.Lokasi.forEach((entry) => {
                     let pos = new google.maps.LatLng(entry.KoorLat, entry.KoorLong);
@@ -115,9 +120,9 @@
                 routePath.setMap(map);
                 polylines.push(routePath);
 
-                map.fitBounds(bounds); // sesuaikan ke bounds
+                map.fitBounds(bounds);
                 if (dataJamaah.Lokasi.length === 1) {
-                    map.setZoom(15); // zoom in jika hanya 1 lokasi
+                    map.setZoom(15);
                 }
             }
 
@@ -144,4 +149,4 @@
         }
     }
 </script>
-@endsection
+@endpush

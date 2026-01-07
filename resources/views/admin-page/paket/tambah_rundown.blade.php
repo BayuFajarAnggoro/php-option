@@ -1,6 +1,8 @@
 @extends('layouts.master')
 
 @section('content')
+
+@push('css')
     <style>
         #map #infowindow-content {
             display: inline;
@@ -49,7 +51,7 @@
             border-color: #4d90fe;
         }
     </style>
-
+@endpush
 
     <div class="main-panel">
         <div class="content-wrapper pb-0">
@@ -146,6 +148,8 @@
         </div>
     </div>
 
+@endsection
+@push('js')
     <script async defer
         src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w&libraries=places&callback=initMap">
     </script>
@@ -311,4 +315,4 @@
             });
         });
     </script>
-@endsection
+@endpush

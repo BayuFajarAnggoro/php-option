@@ -106,7 +106,6 @@ class TravelController extends Controller
                 $file->move($uploadPath, $fileName);
                 $travelData['LogoKantor'] = $fileName;
 
-                // Hapus file lama
                 if ($oldLogoKantor && file_exists(public_path("assets/logo-kantor/$oldLogoKantor"))) {
                     unlink(public_path("assets/logo-kantor/$oldLogoKantor"));
                 }
@@ -122,7 +121,6 @@ class TravelController extends Controller
                         'TglDokumen' => $data['TglDokumen'][$key]
                     ];
 
-                    // File dokumen baru
                     if ($request->hasFile("FileDokumen.$key")) {
                         $file = $request->file("FileDokumen.$key");
                         $uploadPath = public_path('assets/dokumen-travel');
@@ -130,7 +128,6 @@ class TravelController extends Controller
                         $file->move($uploadPath, $fileName);
                         $dokumenData['FileDokumen'] = $fileName;
 
-                        // Hapus file lama
                         $oldFile = $data['old_FileDokumen'][$key] ?? null;
                         if ($oldFile && file_exists(public_path("assets/dokumen-travel/$oldFile"))) {
                             unlink(public_path("assets/dokumen-travel/$oldFile"));
@@ -138,10 +135,9 @@ class TravelController extends Controller
                     }
 
                     if (isset($data['IDDokumen'][$key])) {
-                        // Update dokumen
                         DokumenTravel::where('IDDokumen', $data['IDDokumen'][$key])->update($dokumenData);
                     } else {
-                        // Insert dokumen baru
+
                         $dokumenData['IDDokumen'] = $this->dokumentravel->generateID();
                         $dokumenData['IDTravel'] = $idtravel;
                         DokumenTravel::create($dokumenData);
@@ -149,7 +145,6 @@ class TravelController extends Controller
                 }
             }
 
-            // Hapus dokumen yang dipilih
             if (isset($data['delete_Dokumen'])) {
                 foreach ($data['delete_Dokumen'] as $iddok) {
                     $dokumen = DokumenTravel::where('IDDokumen', $iddok)->first();
@@ -168,7 +163,6 @@ class TravelController extends Controller
             ]);
         }
 
-        // Insert travel baru
         else {
             $travelData['IsShow'] = 1;
             $travelData['StatusAkun'] = 'Aktif';
@@ -177,7 +171,6 @@ class TravelController extends Controller
             $travelData['IDTravel'] = $this->travel->generateID();
             $idtravel = $travelData['IDTravel'];
 
-            // Upload logo kantor jika ada
             if ($request->hasFile('LogoKantor')) {
                 $file = $request->file('LogoKantor');
                 $fileName = time() . '_' . $file->getClientOriginalExtension();
@@ -185,7 +178,6 @@ class TravelController extends Controller
                 $travelData['LogoKantor'] = $fileName;
             }
 
-            //! INSERT DOKUMEN TRAVEL
             if (isset($data['NamaDokumen'])) {
                 foreach ($data['NamaDokumen'] as $key => $namaDokumen) {
                     $dokumenData = [
@@ -207,10 +199,8 @@ class TravelController extends Controller
                 }
             }
 
-            // Insert travel
             MstTravel::create($travelData);
 
-            // INSERT CABANG PUSAT
             $levelWilayah = 'Provinsi';
             if (!empty($travelData['IDKab'])) $levelWilayah = 'Kabupaten';
             if (!empty($travelData['IDKec'])) $levelWilayah = 'Kecamatan';
@@ -236,7 +226,6 @@ class TravelController extends Controller
             MstCabang::create($cabang);
             (new ServerLog)->insertLog($cabang['IDCabang'], 'Tambah', 'Cabang');
 
-            // INSERT AGEN NASIONAL PER TRAVEL
             $agentravel = [
                 'IDTravel' => $idtravel,
                 'LevelWilayah' => 'NASIONAL',

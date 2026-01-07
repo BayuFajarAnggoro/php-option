@@ -29,9 +29,4 @@ class TrBayarProduk extends Model
         'IDProduk',
     ];
 
-    // Relasi ke Produk
-    // public function produk()
-    // {
-    //     return $this->belongsTo(MstProduk::class, 'IDProduk', 'IDProduk');
-    // }
 }

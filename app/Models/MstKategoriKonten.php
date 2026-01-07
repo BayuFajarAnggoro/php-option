@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -101,7 +100,7 @@ class MstKategoriKonten extends Model
             ->first();
     }
 
-    public function findAllData()
+    public function findAll()
     {
         return $this->select(
             'IDKatKonten',
@@ -131,39 +130,6 @@ class MstKategoriKonten extends Model
 
     private function getDatatablesQuery()
     {
-        // $query = DB::table($this->table);
-
-        // if ($this->jenisKonten) {
-        //     $query->where('JenisKonten', $this->jenisKonten);
-        // }
-
-        // $searchValue = Request::input('search.value');
-
-        // if ($searchValue) {
-        //     $query->where(function ($q) use ($searchValue) {
-        //         foreach ($this->columnSearch as $i => $column) {
-        //             if ($i === 0) {
-        //                 $q->where($column, 'like', "%{$searchValue}%");
-        //             } else {
-        //                 $q->orWhere($column, 'like', "%{$searchValue}%");
-        //             }
-        //         }
-        //     });
-        // }
-
-        // if (Request::has('order')) {
-        //     $orderColumnIndex = Request::input('order.0.column');
-        //     $orderDir = Request::input('order.0.dir');
-        //     $orderColumn = $this->columnOrder[$orderColumnIndex] ?? null;
-
-        //     if ($orderColumn) {
-        //         $query->orderBy($orderColumn, $orderDir);
-        //     }
-        // } else {
-        //     foreach ($this->order as $col => $dir) {
-        //         $query->orderBy($col, $dir);
-        //     }
-        // }
 
           $query = self::query();
 

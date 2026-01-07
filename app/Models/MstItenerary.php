@@ -222,19 +222,36 @@ class MstItenerary extends Model
         $this->HariKe = $val;
         return $this;
     }
-    public function setLimit($val)
+    public function getPage()
     {
-        $this->limit = $val;
+        return $this->page;
+    }
+
+    public function setPage($page)
+    {
+        $this->page = $page;
         return $this;
     }
-    public function setPage($val)
+
+    public function getLimit()
     {
-        $this->page = $val;
+        return $this->limit;
+    }
+
+    public function setLimit($limit)
+    {
+        $this->limit = $limit;
         return $this;
     }
-    public function setCari($val)
+
+    public function getCari()
     {
-        $this->cari = $val;
+        return $this->cari;
+    }
+
+    public function setCari($cari)
+    {
+        $this->cari = $cari;
         return $this;
     }
 

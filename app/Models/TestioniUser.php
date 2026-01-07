@@ -11,7 +11,7 @@ class TestimoniUser extends Model
 
     protected $table = 'testioniuser';
     protected $primaryKey = 'IDTestimoni';
-    public $incrementing = false; // varchar, jadi tidak auto increment
+    public $incrementing = false;
     public $timestamps = false;
 
     protected $fillable = [
@@ -25,24 +25,4 @@ class TestimoniUser extends Model
         'TglSubmit',
     ];
 
-    // Relasi ke JamaahPaket (composite key)
-    // public function jamaahPaket()
-    // {
-    //     return $this->belongsTo(JamaahPaket::class, 'IDPaket', 'IDPaket')
-    //         ->whereColumn('testimoniuser.IDPerson', 'jamaahpaket.IDPerson')
-    //         ->whereColumn('testimoniuser.IDTravel', 'jamaahpaket.IDTravel');
-    // }
-
-    // // Relasi ke person
-    // public function person()
-    // {
-    //     return $this->belongsTo(MstPerson::class, 'IDPerson', 'IDPerson');
-    // }
-
-    // // Relasi ke paket
-    // public function paket()
-    // {
-    //     return $this->belongsTo(MstPaket::class, 'IDPaket', 'IDPaket')
-    //         ->whereColumn('testimoniuser.IDTravel', 'mstpaket.IDTravel');
-    // }
 }

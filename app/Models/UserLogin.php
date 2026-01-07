@@ -169,28 +169,4 @@ class UserLogin extends Authenticatable
             ->where('IsAktif', 1)
             ->first();
     }
-
-    // Relasi ke accesslevel
-    // public function accessLevel()
-    // {
-    //     return $this->belongsTo(AccessLevel::class, 'LevelID', 'LevelID');
-    // }
-
-    // // Relasi ke travel
-    // public function travel()
-    // {
-    //     return $this->belongsTo(MstTravel::class, 'IDTravel', 'IDTravel');
-    // }
-
-    // // Relasi ke cabang
-    // public function cabang()
-    // {
-    //     return $this->belongsTo(MstCabang::class, 'IDCabang', 'IDCabang');
-    // }
-
-    // // Relasi ke fitur user (userfitur)
-    // public function fitur()
-    // {
-    //     return $this->hasMany(UserFitur::class, 'UserName', 'UserName');
-    // }
 }

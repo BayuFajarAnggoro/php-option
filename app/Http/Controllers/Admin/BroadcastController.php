@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Lokasi;
-use GuzzleHttp\Client;
 use App\Models\MstBanner;
 use App\Models\MstKonten;
 use App\Models\ServerLog;
 use App\Models\Pengumuman;
 use Illuminate\Http\Request;
-use Google\Auth\CredentialsLoader;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Firebase\FirebaseNotificationService;
 
 class BroadcastController extends Controller
 {
@@ -19,8 +17,7 @@ class BroadcastController extends Controller
     protected $konten;
     protected $pengumuman;
     protected $lokasi;
-    protected $token = null;
-    protected $topic = null;
+
 
     public function __construct()
     {
@@ -56,7 +53,7 @@ class BroadcastController extends Controller
         ]);
     }
 
-    public function simpan(Request $request)
+    public function simpan(Request $request,FirebaseNotificationService $firebase)
     {
         $data = $request->all();
         $isUpdate = !empty($data['id']);
@@ -95,7 +92,7 @@ class BroadcastController extends Controller
 
         $topic = 'prov_' . $IDProv;
 
-       $t =  $this->sendNotifBroadcast(
+       $t =  $firebase->sendNotifBroadcast(
             'pengumuman',
             $Isi,
             $topic
@@ -153,86 +150,5 @@ class BroadcastController extends Controller
         ]);
     }
 
-    public function getTopic()
-    {
-        return $this->topic;
-    }
 
-    public function setTopic($topic)
-    {
-        $this->topic = $topic;
-        return $this;
-    }
-
-    public function getToken()
-    {
-        return $this->token;
-    }
-
-    public function setToken($token)
-    {
-        $this->token = $token;
-        return $this;
-    }
-
-    public function sendNotifBroadcast($title, $message, $topic)
-    {
-        $this->topic = $topic;
-        $this->token = null;
-
-        return $this->sendNotifV2($title, $message);
-    }
-
-    private function sendNotifV2($title, $message)
-    {
-        $credentialPath = storage_path('app/firebase/haromain-afindo-firebase-adminsdk-qzlal-87b11d086c.json');
-
-
-        $scope = 'https://www.googleapis.com/auth/firebase.messaging';
-
-        $credentials = CredentialsLoader::makeCredentials(
-            [$scope],
-            json_decode(file_get_contents($credentialPath), true)
-        );
-
-
-        $authToken = $credentials->fetchAuthToken();
-        $accessToken = $authToken['access_token'] ?? null;
-
-        if (!$accessToken) {
-            return false;
-        }
-
-        $client = new Client([
-            'base_uri' => 'https://fcm.googleapis.com',
-            'headers' => [
-                'Authorization' => 'Bearer ' . $accessToken,
-                'Content-Type'  => 'application/json',
-            ],
-        ]);
-
-        $payload = [
-            'message' => [
-                'notification' => [
-                    'title' => $title,
-                    'body'  => $message,
-                ],
-            ],
-        ];
-
-        if ($this->getToken()) {
-            $payload['message']['token'] = $this->getToken();
-        } elseif ($this->getTopic()) {
-            $payload['message']['topic'] = $this->getTopic();
-        } else {
-            return false;
-        }
-
-        $response = $client->post(
-            '/v1/projects/haromain-afindo/messages:send',
-            ['json' => $payload]
-        );
-
-        return $response->getBody()->getContents();
-    }
 }

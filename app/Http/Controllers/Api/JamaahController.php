@@ -132,7 +132,6 @@ class JamaahController extends Controller
 
     public function index(Request $request)
     {
-        // registration endpoint (POST)
         $data = $request->all();
 
         $IDPaket = $data['IDPaket'] ?? null;

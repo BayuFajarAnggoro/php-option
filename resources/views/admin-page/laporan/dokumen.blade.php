@@ -1,16 +1,18 @@
 @extends('layouts.master')
 
 @section('content')
-    <style>
-        .btn-tab {
-            border-radius: 0;
-        }
+    @push('css')
+        <style>
+            .btn-tab {
+                border-radius: 0;
+            }
 
-        .tab-active {
-            border-bottom: 3px solid #e5a11d;
-            color: black !important;
-        }
-    </style>
+            .tab-active {
+                border-bottom: 3px solid #e5a11d;
+                color: black !important;
+            }
+        </style>
+    @endpush
 
     <div class="main-panel">
         <div class="content-wrapper pb-0">
@@ -90,7 +92,9 @@
             </div> <!-- row -->
         </div> <!-- content-wrapper -->
     </div> <!-- main-panel -->
+@endsection
 
+@push('js')
     <script>
         $(document).ready(function() {
             let minDate = '';
@@ -225,4 +229,4 @@
             }
         });
     </script>
-@endsection
+@endpush

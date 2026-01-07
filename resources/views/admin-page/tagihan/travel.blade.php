@@ -72,6 +72,8 @@
         </div>
     </div>
 
+@endsection
+@push('js')
     <script>
         $(document).ready(function() {
             const baseURL = "{{ url('/') }}" + '/';
@@ -173,4 +175,4 @@
         });
     </script>
 
-@endsection
+@endpush

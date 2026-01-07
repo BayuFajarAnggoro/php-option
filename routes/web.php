@@ -3,33 +3,35 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Admin\AgenController;
 use App\Http\Controllers\Admin\KotaController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\PaketController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\CabangController;
+use App\Http\Controllers\Admin\JamaahController;
 use App\Http\Controllers\Admin\LokasiController;
+use App\Http\Controllers\Admin\PersonController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\TravelController;
+use App\Http\Controllers\Admin\ArtikelController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\LogdataController;
+use App\Http\Controllers\Admin\PromosiController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\BroadcastController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\KatlokasiController;
 use App\Http\Controllers\Admin\KatarticleController;
-use App\Http\Controllers\Admin\ArtikelController;
-use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\LocationController;
-use App\Http\Controllers\Admin\PersonController;
-use App\Http\Controllers\Admin\JamaahController;
 use App\Http\Controllers\Admin\MonitoringController;
-use App\Http\Controllers\Admin\PaketController;
-use App\Http\Controllers\Admin\LaporanController;
-use App\Http\Controllers\Admin\AgenController;
-use App\Http\Controllers\Admin\CabangController;
+use App\Http\Controllers\Admin\PengeluarankasController;
 use App\Http\Controllers\Admin\EntryJamaahPaketController;
-use App\Http\Controllers\Admin\Tagihan\BiayaAplikasiController;
 use App\Http\Controllers\Admin\Tagihan\CallbackController;
 use App\Http\Controllers\Admin\Tagihan\PembayaranController;
 use App\Http\Controllers\Admin\Tagihan\TerimabayarController;
+use App\Http\Controllers\Admin\Tagihan\BiayaAplikasiController;
 use App\Http\Controllers\Admin\Tagihan\TagihantravelController;
-use App\Http\Controllers\Admin\PengeluarankasController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -134,12 +136,10 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::get('artikel/hapus', [ArtikelController::class, 'hapus'])->name('admin.artikel.hapus');
     Route::get('artikel/get', [ArtikelController::class, 'get'])->name('admin.artikel.get');
 
-    // Sistem Setting routes
     Route::get('Setting', [SettingController::class, 'index'])->name('admin.setting.index');
     Route::post('setting/get', [SettingController::class, 'get'])->name('admin.setting.get');
     Route::post('setting/simpan', [SettingController::class, 'simpan'])->name('admin.setting.simpan');
 
-    // Location (Lokasi) management routes
     Route::get('location', [LocationController::class, 'index'])->name('admin.location');
     Route::get('location/tambah', [LocationController::class, 'tambah'])->name('admin.location.tambah');
     Route::get('location/edit', [LocationController::class, 'edit'])->name('admin.location.edit');
@@ -251,6 +251,11 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::post('Monitoring/getJamaah', [MonitoringController::class, 'getJamaah'])->name('admin.monitoring.getJamaah');
     Route::post('Monitoring/get', [MonitoringController::class, 'get'])->name('admin.monitoring.get');
 
+    // Logdata - Location Tracking Logs
+    Route::get('logdata/get_log_data', [LogdataController::class, 'index'])->name('admin.logdata.get_log_data');
+    Route::get('logdata/available_dates', [LogdataController::class, 'getAvailableDates'])->name('admin.logdata.available_dates');
+    Route::get('logdata/statistics', [LogdataController::class, 'getStatistics'])->name('admin.logdata.statistics');
+
     // Pengeluaran Kas
     Route::get('Pengeluarankas', [PengeluarankasController::class, 'index'])->name('admin.pengeluarankas.index');
     Route::post('Pengeluarankas/simpan', [PengeluarankasController::class, 'simpan'])->name('admin.pengeluarankas.simpan');
@@ -277,11 +282,18 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::post('Laporan/get_tagihan', [LaporanController::class, 'get_tagihan'])->name('admin.laporan.get_tagihan');
     Route::post('Laporan/get_dokumen', [LaporanController::class, 'get_dokumen'])->name('admin.laporan.get_dokumen');
 
+    // Promosi
+    Route::get('Promosi', [PromosiController::class, 'index'])->name('admin.promosi.index');
+    Route::get('Promosi/tambah', [PromosiController::class, 'tambah'])->name('admin.promosi.tambah');
+    Route::get('Promosi/edit', [PromosiController::class, 'edit'])->name('admin.promosi.edit');
+    Route::get('Promosi/getpaket', [PromosiController::class, 'getpaket'])->name('admin.promosi.getpaket');
+    Route::post('Promosi/simpan', [PromosiController::class, 'simpan'])->name('admin.promosi.simpan');
+    Route::get('Promosi/verifikasi', [PromosiController::class, 'verifikasi'])->name('admin.promosi.verifikasi');
+    Route::get('Promosi/hapus', [PromosiController::class, 'hapus'])->name('admin.promosi.hapus');
+    Route::post('Promosi/get', [PromosiController::class, 'get'])->name('admin.promosi.get');
 });
 
 
-    // Public webhook endpoints for Tagihan callbacks (protected by X_CALLBACK_TOKEN in controller)
-    Route::post('tagihan/Callback/terbayar', [CallbackController::class, 'terbayar'])->name('tagihan.callback.terbayar');
-    Route::post('tagihan/Callback/update', [CallbackController::class, 'update'])->name('tagihan.callback.update');
-
-
+// Public webhook endpoints for Tagihan callbacks (protected by X_CALLBACK_TOKEN in controller)
+Route::post('tagihan/Callback/terbayar', [CallbackController::class, 'terbayar'])->name('tagihan.callback.terbayar');
+Route::post('tagihan/Callback/update', [CallbackController::class, 'update'])->name('tagihan.callback.update');

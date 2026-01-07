@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -24,6 +25,11 @@ class MstKota extends Model
     protected static $columnOrder  = [null, 'IDKota', 'NamaKota', 'IsAktif'];
     protected static $columnSearch = ['NamaKota'];
     protected static $order        = ['NamaKota' => 'asc'];
+
+    private $limit = -1;
+    private $page = 0;
+    private $cari = null;
+    private $IDKota = null;
 
 
     public static function generateIDKota()
@@ -52,36 +58,77 @@ class MstKota extends Model
             ->first();
     }
 
-    public static function findAllData($params = [])
+    public function setLimit(int $limit)
     {
-        $query = self::select('IDKota', 'NamaKota', 'IsAktif');
-
-        if (!empty($params['IDKota'])) {
-            $query->where('IDKota', $params['IDKota']);
-        }
-
-        if (!empty($params['cari'])) {
-            $query->where('NamaKota', 'like', '%' . $params['cari'] . '%');
-        }
-
-        if (!empty($params['limit'])) {
-            $query->limit($params['limit'])
-                ->offset($params['offset'] ?? 0);
-        }
-
-        return $query->orderBy('NamaKota', 'asc')->get();
+        $this->limit = $limit;
+        return $this;
+    }
+    public function getLimit(): int
+    {
+        return $this->limit;
     }
 
-    public static function countAllData($params = [])
+    public function setPage(int $page)
     {
-        $query = self::query();
+        $this->page = $page;
+        return $this;
+    }
+    public function getPage(): int
+    {
+        return $this->page;
+    }
 
-        if (!empty($params['IDKota'])) {
-            $query->where('IDKota', $params['IDKota']);
+    public function setCari(?string $cari)
+    {
+        $this->cari = $cari;
+        return $this;
+    }
+    public function getCari(): ?string
+    {
+        return $this->cari;
+    }
+
+    public function setIDKota(?string $IDKota)
+    {
+        $this->IDKota = $IDKota;
+        return $this;
+    }
+    public function getIDKota(): ?string
+    {
+        return $this->IDKota;
+    }
+
+    public function findAll(): array
+    {
+        $query = DB::table($this->table)
+            ->select('IDKota', 'NamaKota', 'IsAktif')
+            ->orderBy('NamaKota', 'ASC');
+
+        if ($this->getCari()) {
+            $query->where('NamaKota', 'like', '%' . $this->getCari() . '%');
         }
 
-        if (!empty($params['cari'])) {
-            $query->where('NamaKota', 'like', '%' . $params['cari'] . '%');
+        if ($this->getIDKota()) {
+            $query->where('IDKota', $this->getIDKota());
+        }
+
+        if ($this->getLimit() > 0) {
+            $query->limit($this->getLimit())->offset($this->getPage());
+        }
+
+        return $query->get()->toArray();
+    }
+
+    public function countAll(): int
+    {
+        $query = DB::table($this->table);
+
+        if ($this->getCari()) {
+            $query->where('NamaKota', 'like', '%' . $this->getCari() . '%');
+        }
+
+        if ($this->getIDKota()) {
+            $query->where('IDKota', $this->getIDKota());
         }
 
         return $query->count();
@@ -91,7 +138,7 @@ class MstKota extends Model
     {
         $query = self::query();
 
-        /* SEARCH */
+
         if ($request->input('search.value')) {
             $query->where(function ($q) use ($request) {
                 foreach (self::$columnSearch as $column) {
@@ -100,7 +147,6 @@ class MstKota extends Model
             });
         }
 
-        /* ORDER */
         if ($request->has('order')) {
             $colIndex = $request->input('order.0.column');
             $dir      = $request->input('order.0.dir');
