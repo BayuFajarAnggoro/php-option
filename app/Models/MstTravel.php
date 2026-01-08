@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Http\Request;
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstTravel extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'msttravel';
     protected $primaryKey = 'IDTravel';
@@ -37,10 +38,6 @@ class MstTravel extends Model
         'StatusAkun',
     ];
 
-    protected  $limit = 0;
-    protected  $page = 0;
-    protected  $cari = null;
-
     protected array $column_order = [
         null,
         'TglRegister',
@@ -62,31 +59,12 @@ class MstTravel extends Model
 
     protected array $order = ['TglRegister' => 'desc'];
 
-    public function setLimit($limit): self
-    {
-        $this->limit = $limit;
-        return $this;
-    }
-
-    public function setCari($cari): self
-    {
-        $this->cari = $cari;
-        return $this;
-    }
-
-    public function setPage($page): self
-    {
-        $this->page = $page;
-        return $this;
-    }
-
     public function detail($IDTravel)
     {
         return $this->baseQuery()
             ->where('tv.IDTravel', $IDTravel)
             ->first();
     }
-
 
     public function findAllTravel()
     {
@@ -171,20 +149,20 @@ class MstTravel extends Model
 
     private function applyFilter($query)
     {
-        if ($this->cari) {
+        if ($this->getCari()) {
             $query->where(function ($q) {
-                $q->where('tv.NamaTravel', 'like', "%{$this->cari}%")
-                    ->orWhere('tv.NamaPemilik', 'like', "%{$this->cari}%")
-                    ->orWhere('tv.Alamat', 'like', "%{$this->cari}%")
-                    ->orWhere('desa.NamaDesa', 'like', "%{$this->cari}%")
-                    ->orWhere('kec.NamaKec', 'like', "%{$this->cari}%")
-                    ->orWhere('kab.NamaKab', 'like', "%{$this->cari}%")
-                    ->orWhere('prov.NamaProv', 'like', "%{$this->cari}%");
+                $q->where('tv.NamaTravel', 'like', "%{$this->getCari()}%")
+                    ->orWhere('tv.NamaPemilik', 'like', "%{$this->getCari()}%")
+                    ->orWhere('tv.Alamat', 'like', "%{$this->getCari()}%")
+                    ->orWhere('desa.NamaDesa', 'like', "%{$this->getCari()}%")
+                    ->orWhere('kec.NamaKec', 'like', "%{$this->getCari()}%")
+                    ->orWhere('kab.NamaKab', 'like', "%{$this->getCari()}%")
+                    ->orWhere('prov.NamaProv', 'like', "%{$this->getCari()}%");
             });
         }
 
-        if ($this->limit > 0) {
-            $query->limit($this->limit)->offset($this->page);
+        if ($this->getLimit() > 0) {
+            $query->limit($this->getLimit())->offset($this->getPage());
         }
 
         return $query;

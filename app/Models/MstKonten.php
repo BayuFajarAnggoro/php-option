@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKonten extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'mstkonten';
     protected $primaryKey = 'IDKonten';
@@ -20,7 +21,6 @@ class MstKonten extends Model
     private $IDKatKonten;
     private $Lat;
     private $Lng;
-    private $Cari;
     private $column_order;
     private $column_search;
     private $IDKota;
@@ -381,17 +381,6 @@ class MstKonten extends Model
         return $this;
     }
 
-    public function getCari()
-    {
-        return $this->Cari;
-    }
-
-    public function setCari($Cari)
-    {
-        $this->Cari = $Cari;
-        return $this;
-    }
-
     public function getLat()
     {
         return $this->Lat;
@@ -425,35 +414,6 @@ class MstKonten extends Model
         return $this;
     }
 
-    // Pagination helpers
-    protected $limit = 10;
-    protected $page = 0;
-
-    public function getLimit()
-    {
-        return $this->limit;
-    }
-
-    public function setLimit($limit)
-    {
-        $this->limit = $limit ?? 10;
-        return $this;
-    }
-
-    public function getPage()
-    {
-        return $this->page;
-    }
-
-    public function setPage($page)
-    {
-        $this->page = $page ?? 0;
-        return $this;
-    }
-
-    /**
-     * Find artikel with pagination and filters
-     */
     public function findArtikel($page = 0, $limit = 0, $cari = null, $IDKatKonten = null)
     {
         $this->setJenisKonten('ARTIKEL')
@@ -474,9 +434,6 @@ class MstKonten extends Model
         ];
     }
 
-    /**
-     * Find lokasi with pagination and filters
-     */
     public function findLokasi($page = 0, $limit = 10, $cari = null, $IDKatKonten = null, $IDKota = null, $lat = null, $lng = null)
     {
         $this->setJenisKonten('LOKASI')
@@ -509,9 +466,6 @@ class MstKonten extends Model
         ];
     }
 
-    /**
-     * Find slider with filters
-     */
     public function findSlider($IDKatKonten = null)
     {
         $this->setJenisKonten('SLIDER');

@@ -47,7 +47,7 @@
                                     <div class="mt-3">
                                         <p class="font-weight-bolder">Nomor Virtual Account</p>
                                         <div class="input-group">
-                                            <input type="text" class="form-control font-weight-bold" style="font-size: 16px;" id="va" value="{{ $transaksitravel->NoVA }}">
+                                            <input type="text" class="form-control font-weight-bold" style="font-size: 16px;" id="va" value="{{ $transaksitravel->NoVa }}">
                                             <div class="input-group-append">
                                                 <button class="btn btn-sm btn-primary" id="copyButton" type="button">
                                                     <i class="fa fa-copy small"></i> Salin

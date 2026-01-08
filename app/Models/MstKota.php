@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Http\Request;
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKota extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'mstkota';
     protected $primaryKey = 'IDKota';
@@ -26,9 +27,6 @@ class MstKota extends Model
     protected static $columnSearch = ['NamaKota'];
     protected static $order        = ['NamaKota' => 'asc'];
 
-    private $limit = -1;
-    private $page = 0;
-    private $cari = null;
     private $IDKota = null;
 
 
@@ -56,36 +54,6 @@ class MstKota extends Model
         return self::select('IDKota', 'NamaKota', 'IsAktif')
             ->where('IDKota', $id)
             ->first();
-    }
-
-    public function setLimit(int $limit)
-    {
-        $this->limit = $limit;
-        return $this;
-    }
-    public function getLimit(): int
-    {
-        return $this->limit;
-    }
-
-    public function setPage(int $page)
-    {
-        $this->page = $page;
-        return $this;
-    }
-    public function getPage(): int
-    {
-        return $this->page;
-    }
-
-    public function setCari(?string $cari)
-    {
-        $this->cari = $cari;
-        return $this;
-    }
-    public function getCari(): ?string
-    {
-        return $this->cari;
     }
 
     public function setIDKota(?string $IDKota)

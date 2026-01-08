@@ -29,9 +29,6 @@ class Pengumuman extends Model
     protected $IDPerson;
     protected $IDProv;
     protected $IDProvSet = false;
-    protected $Cari;
-    protected $Limit;
-    protected $Page;
 
     public function findAll()
     {
@@ -54,10 +51,10 @@ class Pengumuman extends Model
             ->leftJoin('mstperson as p', 'p.IDPerson', '=', 'pm.IDPerson')
             ->orderBy('pm.Tanggal', 'DESC');
 
-        if ($this->Cari) {
+        if ($this->getCari()) {
             $query->where(function ($q) {
-                $q->where('pm.Isi', 'like', "%{$this->Cari}%")
-                    ->orWhere('p.NamaJamaah', 'like', "%{$this->Cari}%");
+                $q->where('pm.Isi', 'like', "%{$this->getCari()}%")
+                    ->orWhere('p.NamaJamaah', 'like', "%{$this->getCari()}%");
             });
         }
 
@@ -86,8 +83,8 @@ class Pengumuman extends Model
             }
         });
 
-        if ($this->Limit > 0) {
-            $query->limit($this->Limit)->offset($this->Page);
+        if ($this->getLimit() > 0) {
+            $query->limit($this->getLimit())->offset($this->getPage());
         }
 
         return $query->get();
@@ -104,10 +101,10 @@ class Pengumuman extends Model
             ->leftJoin('mstperson as p', 'p.IDPerson', '=', 'pm.IDPerson')
             ->where('pm.DiBaca', '!=', '1');
 
-        if ($this->Cari) {
+        if ($this->getCari()) {
             $query->where(function ($q) {
-                $q->where('pm.Isi', 'like', "%{$this->Cari}%")
-                    ->orWhere('p.NamaJamaah', 'like', "%{$this->Cari}%");
+                $q->where('pm.Isi', 'like', "%{$this->getCari()}%")
+                    ->orWhere('p.NamaJamaah', 'like', "%{$this->getCari()}%");
             });
         }
 
@@ -207,21 +204,6 @@ class Pengumuman extends Model
     {
         $this->IDProv = $val;
         $this->IDProvSet = true;
-        return $this;
-    }
-    public function setCari($val)
-    {
-        $this->Cari = $val;
-        return $this;
-    }
-    public function setLimit($val)
-    {
-        $this->Limit = $val;
-        return $this;
-    }
-    public function setPage($val)
-    {
-        $this->Page  = $val;
         return $this;
     }
 

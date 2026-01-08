@@ -20,31 +20,7 @@ class PembayaranController extends Controller
         $this->IDTravel = Auth::user()->IDTravel;
     }
 
-    private function getBank()
-    {
-        return [
-            [
-                "name" => "Bank Negara Indonesia (BNI)",
-                "code" => "BNI",
-            ],
-            [
-                "name" => "Bank Mandiri",
-                "code" => "MANDIRI",
-            ],
-            [
-                "name" => "Bank Rakyat Indonesia (BRI)",
-                "code" => "BRI",
-            ],
-            [
-                "name" => "Bank Syariah Indonesia (BSI)",
-                "code" => "BSI",
-            ],
-            [
-                "name" => "Bank Permata",
-                "code" => "PERMATA",
-            ],
-        ];
-    }
+
 
     public function index(Request $request)
     {
@@ -137,7 +113,7 @@ class PembayaranController extends Controller
 
     private function getNamaBank($kodeBank)
     {
-        foreach ($this->getBank() as $val) {
+        foreach (config('bank') as $val) {
             if ($val['code'] === $kodeBank) {
                 return $val['name'];
             }

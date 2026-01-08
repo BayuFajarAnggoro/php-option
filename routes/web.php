@@ -40,9 +40,12 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('auth/login', [AuthController::class, 'index'])->name('auth.login.page');
 Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
-Route::get('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 Route::get('auth/lupapassword', [AuthController::class, 'lupaPassword'])->name('auth.lupa');
+Route::post('Auth/sendemail', [AuthController::class, 'sendEmail']);
 
+Route::get('Auth/logout', [AuthController::class, 'logout'])
+    ->name('auth.logout')
+    ->middleware('custom');
 
 Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index']);
@@ -134,7 +137,7 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::get('artikel/setrekomendasi', [ArtikelController::class, 'setRekomendasi'])->name('admin.artikel.setrekomendasi');
     Route::get('artikel/setaktif', [ArtikelController::class, 'setAktif'])->name('admin.artikel.setaktif');
     Route::get('artikel/hapus', [ArtikelController::class, 'hapus'])->name('admin.artikel.hapus');
-    Route::get('artikel/get', [ArtikelController::class, 'get'])->name('admin.artikel.get');
+    Route::post('artikel/get', [ArtikelController::class, 'get'])->name('admin.artikel.get');
 
     Route::get('Setting', [SettingController::class, 'index'])->name('admin.setting.index');
     Route::post('setting/get', [SettingController::class, 'get'])->name('admin.setting.get');

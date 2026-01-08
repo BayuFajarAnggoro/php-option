@@ -18,7 +18,6 @@ class BroadcastController extends Controller
     protected $pengumuman;
     protected $lokasi;
 
-
     public function __construct()
     {
         $this->banner = new MstBanner();

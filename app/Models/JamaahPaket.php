@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class JamaahPaket extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'jamaahpaket';
     // protected $primaryKey = null; // karena composite key
@@ -47,10 +48,6 @@ class JamaahPaket extends Model
     protected array $column_order = [null];
     protected array $column_search = ['mstperson.NamaJamaah'];
     protected array $order = ['IDPerson' => 'desc'];
-    // paging / query helpers
-    protected int $limit = 0;
-    protected int $page = 0;
-    protected $cari = null;
 
     public function getDetail($IDTravel, $IDPaket, $IDPerson)
     {
@@ -274,39 +271,7 @@ class JamaahPaket extends Model
         return $query->get()->toArray();
     }
 
-    // helpers for paging / search
-    public function setLimit($limit)
-    {
-        $this->limit = (int) $limit;
-        return $this;
-    }
 
-    public function getLimit()
-    {
-        return $this->limit;
-    }
-
-    public function setPage($page)
-    {
-        $this->page = (int) $page;
-        return $this;
-    }
-
-    public function getPage()
-    {
-        return $this->page;
-    }
-
-    public function setCari($cari)
-    {
-        $this->cari = $cari;
-        return $this;
-    }
-
-    public function getCari()
-    {
-        return $this->cari;
-    }
 
 
     public function findDokumen($IDTravel, $IDPaket, $IDPerson, $NoUrutSyarat)

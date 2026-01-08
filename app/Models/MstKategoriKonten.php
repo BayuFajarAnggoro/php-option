@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKategoriKonten extends Model
 {
-    use HasFactory;
+    use HasFactory , HasDatatableParams;
 
     protected $table = 'mstkategorikonten';
     protected $primaryKey = 'IDKatKonten';
@@ -22,10 +23,6 @@ class MstKategoriKonten extends Model
         'JenisKonten',
         'IsAktif',
     ];
-
-    protected $limit;
-    protected $page;
-    protected $cari;
     protected $jenisKonten;
 
     protected $defaultOrder = ['NamaKategori' => 'asc'];
@@ -39,25 +36,6 @@ class MstKategoriKonten extends Model
     ];
 
     protected $IDKatKonten;
-
-
-    public function setLimit($limit)
-    {
-        $this->limit = $limit;
-        return $this;
-    }
-
-    public function setPage($page)
-    {
-        $this->page = $page;
-        return $this;
-    }
-
-    public function setCari($cari)
-    {
-        $this->cari = $cari;
-        return $this;
-    }
 
     public function setJenisKonten($jenis)
     {
@@ -110,9 +88,9 @@ class MstKategoriKonten extends Model
             'IsAktif'
         )
             ->when(
-                $this->cari,
+                $this->getCari(),
                 fn($q) =>
-                $q->where('NamaKategori', 'like', '%' . $this->cari . '%')
+                $q->where('NamaKategori', 'like', '%' . $this->getCari() . '%')
             )
             ->when(
                 $this->jenisKonten,
@@ -120,9 +98,9 @@ class MstKategoriKonten extends Model
                 $q->where('JenisKonten', $this->jenisKonten)
             )
             ->when(
-                $this->limit,
+                $this->getLimit(),
                 fn($q) =>
-                $q->limit($this->limit)->offset($this->page)
+                $q->limit($this->getLimit())->offset($this->getPage())
             )
             ->orderBy('IDKatKonten', 'asc')
             ->get();

@@ -142,9 +142,9 @@ class AuthController extends Controller
 
         $UsernameOrHP = $request->UserNameOrHP;
 
-        // Cari user berdasarkan username atau HP
         $userlogin = UserLogin::where('UserName', $UsernameOrHP)
-            ->orWhere('NoHP', $UsernameOrHP)
+            ->orWhere('HPNo', $UsernameOrHP)
+            ->where('IsAktif', 1)
             ->first();
 
         if (!$userlogin) {
@@ -174,11 +174,10 @@ class AuthController extends Controller
             $appName = env('APP_NAME');
             $emailAdmin = env('MAIL_FROM_ADDRESS');
 
-            // URL reset password
             $urlResetPass = URL::to('/auth/resetpassword?token=' . $token);
 
 
-            Mail::send('email.forgotpass', [
+            Mail::send('emails.forgotpass', [
                 'appName' => $appName,
                 'NamaJamaah' => $userlogin->NamaLengkap,
                 'urlResetPass' => $urlResetPass,

@@ -128,15 +128,11 @@ class PersonController extends Controller
         ], 406);
     }
 
-    /**
-     * POST /api/person
-     * Registrasi person baru dengan email verification
-     */
+
     public function store(Request $request)
     {
         $data = $request->all();
 
-        // Validasi email
         if (!isset($data['Email']) || empty($data['Email'])) {
             return response()->json([
                 'status' => false,
@@ -357,7 +353,6 @@ class PersonController extends Controller
             ], 406);
         }
 
-        // Kirim email reset password
         try {
             $this->sendForgotPasswordEmail($person);
 
@@ -375,10 +370,6 @@ class PersonController extends Controller
         }
     }
 
-    /**
-     * PUT /api/person/password
-     * Update password person
-     */
     public function password(Request $request)
     {
         $IDPerson = $request->input('IDPerson');
@@ -431,10 +422,6 @@ class PersonController extends Controller
         ], 304);
     }
 
-    /**
-     * POST /api/person/photo
-     * Upload foto profil person
-     */
     public function photo(Request $request)
     {
         $IDPerson = $request->input('IDPerson');
@@ -577,9 +564,6 @@ class PersonController extends Controller
         }
     }
 
-    /**
-     * Log ke file
-     */
     private function logToFile($prefix, $content)
     {
         $filename = $prefix . '_' . now()->format('j.n.Y') . '.txt';

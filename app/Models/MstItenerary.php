@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstItenerary extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'mstitenerary';
     // protected $primaryKey = 'NoUrut';
@@ -34,9 +35,6 @@ class MstItenerary extends Model
     protected $IDPaket;
     protected $NoUrut;
     protected $HariKe;
-    protected $limit;
-    protected $page;
-    protected $cari;
 
 
     public function findCurrent($currentTime = null)
@@ -83,10 +81,10 @@ class MstItenerary extends Model
             $query->where('i.HariKe', $this->HariKe);
         }
 
-        if ($this->cari) {
+        if ($this->getCari()) {
             $query->where(function ($q) {
-                $q->where('i.Agenda', 'like', "%{$this->cari}%")
-                    ->orWhere('i.Lokasi', 'like', "%{$this->cari}%");
+                $q->where('i.Agenda', 'like', "%{$this->getCari()}%")
+                    ->orWhere('i.Lokasi', 'like', "%{$this->getCari()}%");
             });
         }
 
@@ -94,8 +92,8 @@ class MstItenerary extends Model
             $query->where($where);
         }
 
-        if ($this->limit > 0) {
-            $query->limit($this->limit)->offset($this->page);
+        if ($this->getLimit() > 0) {
+            $query->limit($this->getLimit())->offset($this->getPage());
         }
 
         return $query
@@ -220,38 +218,6 @@ class MstItenerary extends Model
     public function setHariKe($val)
     {
         $this->HariKe = $val;
-        return $this;
-    }
-    public function getPage()
-    {
-        return $this->page;
-    }
-
-    public function setPage($page)
-    {
-        $this->page = $page;
-        return $this;
-    }
-
-    public function getLimit()
-    {
-        return $this->limit;
-    }
-
-    public function setLimit($limit)
-    {
-        $this->limit = $limit;
-        return $this;
-    }
-
-    public function getCari()
-    {
-        return $this->cari;
-    }
-
-    public function setCari($cari)
-    {
-        $this->cari = $cari;
         return $this;
     }
 

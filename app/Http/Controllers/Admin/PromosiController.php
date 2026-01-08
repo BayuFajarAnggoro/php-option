@@ -23,27 +23,22 @@ class PromosiController extends Controller
         protected SistemSetting $SistemSetting,
         protected ServerLog $ServerLog
     ) {
-        // Get promo settings
         $hargaPromoSetting = $this->SistemSetting->where('Jenis', 'Biaya Promo')->first();
         $durasiSetting = $this->SistemSetting->where('Jenis', 'Durasi Promo')->first();
-        
+
         $this->HargaPromo = $hargaPromoSetting->Value ?? 0;
         $this->Durasi = $durasiSetting->Value ?? 30;
     }
 
-    /**
-     * Display promo list page
-     */
     public function index()
     {
         $IDTravel = Auth::user()->IDTravel ?? null;
 
-        // Filter level
-        if ($IDTravel) { // admin travel
+        if ($IDTravel) {
             $paket = $this->MstPaket->where('IsAktif', 1)
                 ->where('IDTravel', $IDTravel)
                 ->get();
-        } else { // superadmin
+        } else {
             $paket = $this->MstPaket->where('IsAktif', 1)->get();
         }
 
@@ -53,22 +48,18 @@ class PromosiController extends Controller
         ]);
     }
 
-    /**
-     * Display add promo form
-     */
     public function tambah()
     {
         $IDTravel = Auth::user()->IDTravel ?? null;
 
-        // Filter level
-        if ($IDTravel) { // admin travel
+        if ($IDTravel) {
             $travel = $this->MstTravel->where('IsShow', 1)
                 ->where('IDTravel', $IDTravel)
                 ->get();
             $paket = $this->MstPaket->where('IsAktif', 1)
                 ->where('IDTravel', $IDTravel)
                 ->get();
-        } else { // superadmin
+        } else {
             $travel = $this->MstTravel->where('IsShow', 1)->get();
             $paket = [];
         }
@@ -84,9 +75,6 @@ class PromosiController extends Controller
         ]);
     }
 
-    /**
-     * Display edit promo form
-     */
     public function edit(Request $request)
     {
         $IDTransaksi = base64_decode($request->query('id'));
@@ -103,12 +91,11 @@ class PromosiController extends Controller
             ->where('IDTravel', $transaksipromo->IDTravel)
             ->get();
 
-        // Filter level
-        if ($IDTravel) { // admin travel
+        if ($IDTravel) {
             $travel = $this->MstTravel->where('IsShow', 1)
                 ->where('IDTravel', $IDTravel)
                 ->get();
-        } else { // superadmin
+        } else {
             $travel = $this->MstTravel->where('IsShow', 1)->get();
         }
 
@@ -124,13 +111,10 @@ class PromosiController extends Controller
         ]);
     }
 
-    /**
-     * Get paket by travel (AJAX)
-     */
     public function getpaket(Request $request)
     {
         $IDTravel = $request->query('id');
-        
+
         $paket = $this->MstPaket->where('IDTravel', $IDTravel)
             ->where('IsAktif', 1)
             ->get();
@@ -141,9 +125,6 @@ class PromosiController extends Controller
         ], 200);
     }
 
-    /**
-     * Save promo (create or update)
-     */
     public function simpan(Request $request)
     {
         $data = $request->all();
@@ -158,24 +139,22 @@ class PromosiController extends Controller
         ];
 
         if ($isUpdate) {
-            // Update
             $this->TransaksiPromo->updatePromo($IDTransaksi, $promosi);
             $this->ServerLog->insertLog($IDTransaksi, 'Edit', 'Paket Promo');
-            
+
             return response()->json([
                 'status' => true,
                 'message' => 'Berhasil mengedit data',
                 'redirect' => route('admin.promosi.index')
             ], 200);
         } else {
-            // Create
             $promosi['IDTransaksi'] = TransaksiPromo::generateID();
             $promosi['HargaPromo'] = $this->HargaPromo;
             $promosi['IsVerified'] = 0;
 
             $this->TransaksiPromo->createPromo($promosi);
             $this->ServerLog->insertLog($promosi['IDTransaksi'], 'Tambah', 'Paket Promo');
-            
+
             return response()->json([
                 'status' => true,
                 'message' => 'Berhasil menambah data',
@@ -184,42 +163,33 @@ class PromosiController extends Controller
         }
     }
 
-    /**
-     * Set tanggal berakhir berdasarkan durasi
-     */
     private function setTglBerakhir($inputDate)
     {
         $newDate = date('Y-m-d', strtotime($inputDate . ' +' . $this->Durasi . ' days'));
         return $newDate;
     }
 
-    /**
-     * Verify promo
-     */
     public function verifikasi(Request $request)
     {
         $id = $request->query('id');
 
         $this->TransaksiPromo->updatePromo($id, ['IsVerified' => 1]);
         $this->ServerLog->insertLog($id, 'Aktifkan', 'Paket Promo');
-        
+
         return response()->json([
             'status' => true,
             'message' => 'Berhasil Verifikasi data'
         ], 200);
     }
 
-    /**
-     * Delete promo
-     */
     public function hapus(Request $request)
     {
         try {
             $id = $request->query('id');
-            
+
             $this->TransaksiPromo->deletePromo($id);
             $this->ServerLog->insertLog($id, 'Hapus', 'Paket Promo');
-            
+
             return response()->json([
                 'status' => true,
                 'message' => 'Berhasil menghapus data'
@@ -232,30 +202,26 @@ class PromosiController extends Controller
         }
     }
 
-    /**
-     * Get datatables data
-     */
     public function get(Request $request)
     {
         $IDPaket = $request->query('paket');
         $IDTravel = Auth::user()->IDTravel ?? null;
 
         $where = [];
-        
-        // Filter level
-        if ($IDTravel) { // admin travel
+
+        if ($IDTravel) {
             $where['transaksipromo.IDTravel'] = $IDTravel;
         }
-        
+
         if ($IDPaket) {
             $where['transaksipromo.IDPaket'] = $IDPaket;
         }
 
         $list = $this->TransaksiPromo->getDatatables($where);
-        
+
         $data = [];
         $no = $request->input('start', 0);
-        
+
         foreach ($list as $row) {
             $no++;
             $row->No = $no;

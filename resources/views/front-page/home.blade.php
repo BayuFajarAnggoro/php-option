@@ -34,7 +34,6 @@
 </section>
 
 @if(!$promo->isEmpty())
-@dd($promo)
 <section id="featured-products" class="product-store padding-medium">
     <div class="container" style="background-color: #fafafa">
         <div class="section-header d-flex flex-wrap align-items-center justify-content-between">
@@ -45,6 +44,7 @@
             <div class="swiper-wrapper" style="flex-flow: wrap;">
 
                 @foreach ($promo as $row)
+                {{-- @dd($row) --}}
                     <div class="product-item col-md-4 border-right">
                         <a href="{{ url('Paket/detail?id=' . base64_encode($row->IDPaket)) }}">
 
@@ -73,7 +73,7 @@
                                 </p>
 
                                 <div class="h3 text-black" style="font-weight: 600;">
-                                    {{ formatCurrency($row->BiayaQuad) }}
+                                    {{ formatCurrency(@$row->BiayaQuad) }}
                                 </div>
 
                                 <div style="color:black">{{ $row->NamaTravel }}</div>
@@ -161,7 +161,7 @@
                                     </p>
 
                                     <div class="h3 text-black" style="font-weight: 600;">
-                                        {{ formatCurrency($row->BiayaQuad) }}
+                                        {{ formatCurrency(@$row->BiayaQuad) }}
                                     </div>
 
                                     <div style="color:black">{{ $row->NamaTravel }}</div>

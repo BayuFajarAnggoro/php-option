@@ -115,7 +115,7 @@ class TrKasTravel extends Model
                 'trkastravel.Kredit',
                 'msttravel.NamaTravel',
                 'trkastravel.Bank',
-                'trkastravel.NoVA',
+                'trkastravel.NoVa',
                 'trkastravel.ExpiredVA'
             )
             ->join('mstcabang', 'mstcabang.IDCabang', '=', 'trkastravel.IDCabang')
@@ -143,7 +143,7 @@ class TrKasTravel extends Model
                 'trkastravel.NoTransaksi',
                 'UraianTransaksi',
                 'NominalPaid',
-                'trkastravel.NoVA',
+                'trkastravel.NoVa',
                 'trkastravel.JenisTransaksi'
             )
             ->leftJoin('jamaahpaket', 'jamaahpaket.NoInvoice', '=', 'trkastravel.NoInvoice')

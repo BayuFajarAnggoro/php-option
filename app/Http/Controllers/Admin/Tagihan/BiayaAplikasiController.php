@@ -32,7 +32,7 @@ class BiayaAplikasiController extends Controller
                 'IDTravel',
                 $this->IDTravel
             )->where('IsAktif', 1)->get(),
-            'bank'  => $this->getBank(),
+            'bank'  => config('bank'),
         ]);
     }
 
@@ -59,31 +59,5 @@ class BiayaAplikasiController extends Controller
             'recordsFiltered' => $this->trkastravel->countFiltered($where),
             'data'            => $data,
         ]);
-    }
-
-    private function getBank()
-    {
-        return [
-            [
-                "name" => "Bank Negara Indonesia (BNI)",
-                "code" => "BNI",
-            ],
-            [
-                "name" => "Bank Mandiri",
-                "code" => "MANDIRI",
-            ],
-            [
-                "name" => "Bank Rakyat Indonesia (BRI)",
-                "code" => "BRI",
-            ],
-            [
-                "name" => "Bank Syariah Indonesia (BSI)",
-                "code" => "BSI",
-            ],
-            [
-                "name" => "Bank Permata",
-                "code" => "PERMATA",
-            ],
-        ];
     }
 }

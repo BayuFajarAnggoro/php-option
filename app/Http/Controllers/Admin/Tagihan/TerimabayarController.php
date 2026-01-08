@@ -10,7 +10,6 @@ use App\Models\JamaahPaket;
 use App\Models\TrKasTravel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Controller;
 
@@ -95,34 +94,8 @@ class TerimabayarController extends Controller
             'paket' => $paket,
             'cabang' => $cabang,
             'LevelID' => Auth::user()->LevelID ?? null,
-            'bank' => $this->getBank(),
+            'bank' => config('bank'),
         ]);
-    }
-
-    private function getBank()
-    {
-        return [
-            [
-                "name" => "Bank Negara Indonesia (BNI)",
-                "code" => "BNI",
-            ],
-            [
-                "name" => "Bank Mandiri",
-                "code" => "MANDIRI",
-            ],
-            [
-                "name" => "Bank Rakyat Indonesia (BRI)",
-                "code" => "BRI",
-            ],
-            [
-                "name" => "Bank Syariah Indonesia (BSI)",
-                "code" => "BSI",
-            ],
-            [
-                "name" => "Bank Permata",
-                "code" => "PERMATA",
-            ],
-        ];
     }
 
     public function simpan(Request $request)

@@ -39,7 +39,6 @@ class MonitoringController extends Controller
         $this->hotelpaket = $hotelpaket;
         $this->jamaahpaket = $jamaahpaket;
 
-        // Ambil IDTravel dari user login, contoh via Auth
         $this->IDTravel = Auth::user()->IDTravel ?? null;
     }
 

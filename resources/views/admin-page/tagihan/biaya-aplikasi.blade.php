@@ -219,7 +219,6 @@
             $("#show-NoVA").val('');
         });
 
-        // Show invoice di embed
         $("#datatable").on('click', '.btn-show', function() {
             let invoice = $(this).data('invoice');
             console.log(invoice)
@@ -230,7 +229,6 @@
             $("#btn-bayar").attr('data-invoice', invoice);
         });
 
-        // Submit form VA
         $("#form-va").on('submit', function(e) {
             e.preventDefault();
             $("#btn-va").prop("disabled", true);

@@ -16,8 +16,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 
 class PaketController extends Controller
@@ -95,8 +93,6 @@ class PaketController extends Controller
                 'ExcludeFasilitas' => isset($data['ExcludeFasilitas']) ? json_encode($data['ExcludeFasilitas']) : null,
             ];
 
-
-            // Log::info($data);
             if (!empty($IDPaket)) {
 
                 $gambar = [];
@@ -229,7 +225,6 @@ class PaketController extends Controller
 
                 if (isset($data['temp_Gambar'])) {
                     foreach ($data['temp_Gambar'] as $key => $old) {
-                        // Prefer uploaded file (array input `Gambar[]`)
                         $uploadedFile = null;
                         if ($request->hasFile('Gambar')) {
                             $files = $request->file('Gambar');
@@ -244,11 +239,10 @@ class PaketController extends Controller
                             $uploadedFile->move(public_path('assets/gambar-paket'), $filename);
                             $gambar[] = $filename;
                         } elseif (!empty($data['Gambar'][$key]) && str_contains($data['Gambar'][$key], 'base64,')) {
-                            // Fallback: base64 string
+
                             [$meta, $content] = explode(',', $data['Gambar'][$key]);
                             $fileData = base64_decode($content);
 
-                            // try to detect extension from meta
                             if (preg_match('/^data:image\/(\w+);base64,/', $data['Gambar'][$key], $m)) {
                                 $ext = $m[1] ?? 'png';
                             } else {
@@ -260,7 +254,6 @@ class PaketController extends Controller
                             file_put_contents($path, $fileData);
                             $gambar[] = $filename;
                         } else {
-                            // keep existing/old value
                             $gambar[] = $old;
                         }
                     }

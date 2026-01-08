@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 
 class AgenTravel extends Model
 {
+    use HasDatatableParams;
 
     protected $table = 'agentravel';
     protected $primaryKey = null;
@@ -52,44 +54,6 @@ class AgenTravel extends Model
     protected array $order = [
         'IDPerson' => 'asc'
     ];
-
-    protected $page;
-    protected $limit = -1;
-    protected $cari;
-    // private $where;
-
-    public function getPage()
-    {
-        return $this->page;
-    }
-
-    public function setPage($page)
-    {
-        $this->page = $page;
-        return $this;
-    }
-
-    public function getLimit()
-    {
-        return $this->limit;
-    }
-
-    public function setLimit($limit)
-    {
-        $this->limit = $limit;
-        return $this;
-    }
-
-    public function getCari()
-    {
-        return $this->cari;
-    }
-
-    public function setCari($cari)
-    {
-        $this->cari = $cari;
-        return $this;
-    }
 
 
 

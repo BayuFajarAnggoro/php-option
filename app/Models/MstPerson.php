@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstPerson extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'mstperson';
     protected $primaryKey = 'IDPerson';
@@ -63,10 +64,6 @@ class MstPerson extends Model
     protected array $defaultOrder = [
         'NamaJamaah' => 'asc'
     ];
-
-    protected $limit = 0;
-    protected $page = 0;
-    protected $cari = null;
 
     private function baseDatatableQuery(array $where = [])
     {
@@ -250,33 +247,6 @@ class MstPerson extends Model
                 'IDPerson' => $IDPerson,
             ])
             ->first();
-    }
-    public function setLimit($limit, $page = 0)
-    {
-        $this->limit = $limit;
-        $this->page = $page;
-        return $this;
-    }
-
-    public function setCari($cari)
-    {
-        $this->cari = $cari;
-        return $this;
-    }
-
-    protected function getLimit()
-    {
-        return $this->limit;
-    }
-
-    protected function getPage()
-    {
-        return $this->page;
-    }
-
-    protected function getCari()
-    {
-        return $this->cari;
     }
 
     public function getDetail($IDPerson)

@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class HotelPaket extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'hotelpaket';
     // protected $primaryKey = 'IDHotel';
@@ -28,44 +29,8 @@ class HotelPaket extends Model
         'IDTravel'
     ];
 
-    protected $limit = -1;
-    protected $page = 0;
-    protected $cari = null;
     protected $whereConditions = [];
     protected $tglHariIni;
-
-    public function setLimit(int $limit)
-    {
-        $this->limit = $limit;
-        return $this;
-    }
-
-    public function getLimit()
-    {
-        return $this->limit;
-    }
-
-    public function setPage(int $page)
-    {
-        $this->page = $page;
-        return $this;
-    }
-
-    public function getPage()
-    {
-        return $this->page;
-    }
-
-    public function setCari(?string $cari)
-    {
-        $this->cari = $cari;
-        return $this;
-    }
-
-    public function getCari()
-    {
-        return $this->cari;
-    }
 
     public function generateID()
     {
@@ -105,7 +70,6 @@ class HotelPaket extends Model
             })
             ->select('hp.*', 'pk.NamaPaket');
 
-        // Apply kondisi yang sudah disimpan
         if (!empty($this->whereConditions)) {
             $query->where($this->whereConditions);
         }
