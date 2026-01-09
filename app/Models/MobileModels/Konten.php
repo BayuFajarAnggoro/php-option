@@ -21,8 +21,8 @@ class Konten extends Model
         'JudulKonten',
         'IsiKonten',
         'Gambar',
-        'KoorLat',
-        'KoorLong',
+        'Lat',
+        'Lng',
         'IsAktif',
         'TanggalKonten',
     ];
@@ -122,9 +122,9 @@ class Konten extends Model
         if ($this->lat && $this->lng) {
             $query->selectRaw("
                 (6371 * acos(
-                    cos(radians(?)) * cos(radians(mstkonten.KoorLat)) *
-                    cos(radians(mstkonten.KoorLong) - radians(?)) +
-                    sin(radians(?)) * sin(radians(mstkonten.KoorLat))
+                    cos(radians(?)) * cos(radians(mstkonten.Lat)) *
+                    cos(radians(mstkonten.Lng) - radians(?)) +
+                    sin(radians(?)) * sin(radians(mstkonten.Lat))
                 )) AS distance
             ", [$this->lat, $this->lng, $this->lat])
                 ->orderBy('distance', 'ASC');
