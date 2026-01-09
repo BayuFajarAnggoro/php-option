@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'firebase' => [
+        'credentials_path' => storage_path('app/' . env('FIREBASE_CREDENTIALS_PATH', 'firebase-credentials.json')),
+        'project_id' => env('FIREBASE_PROJECT_ID', 'haromain-afindo'),
+    ],
 
 ];
