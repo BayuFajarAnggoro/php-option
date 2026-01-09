@@ -21,17 +21,22 @@
     <!-- inject:css -->
     <link rel="stylesheet" href="{{ asset('assets/admin-page/vendors/select2/select2.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/admin-page/vendors/datatable/datatable.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/admin-page/vendors/select2-bootstrap-theme/select2-bootstrap.min.css') }}" />
+    <link rel="stylesheet"
+        href="{{ asset('assets/admin-page/vendors/select2-bootstrap-theme/select2-bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/admin-page/vendors/datepicker/datepicker.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/sweetalert2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/admin-page/vendors/toggle/toggle.css') }}" />
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/imgareaselect/0.9.10/css/imgareaselect-default.css" referrerpolicy="no-referrer" />
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/imgareaselect/0.9.10/css/imgareaselect-default.css"
+        referrerpolicy="no-referrer" />
     <!-- endinject -->
 
     <!-- Layout styles -->
     @php
-        $version = file_exists(public_path('assets/admin-page/css/custom.css')) ? filemtime(public_path('assets/admin-page/css/custom.css')) : time();
+        $version = file_exists(public_path('assets/admin-page/css/custom.css'))
+            ? filemtime(public_path('assets/admin-page/css/custom.css'))
+            : time();
     @endphp
     <link rel="stylesheet" href="{{ asset('assets/admin-page/css/demo_1/style.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/admin-page/css/custom.css?v=' . $version) }}">
@@ -43,10 +48,12 @@
     <script src="{{ asset('assets/admin-page/vendors/js/vendor.bundle.base.js') }}"></script>
     <!-- endinject -->
 
-    @stack('css')
     <style>
-        .hidden { display: none; }
+        .hidden {
+            display: none;
+        }
     </style>
+    @stack('css')
 </head>
 
 <body>
@@ -55,7 +62,7 @@
         <!-- partial -->
         <div class="container-fluid page-body-wrapper">
             @include('layouts.topbar')
-             @yield('content')
+            @yield('content')
         </div>
         <!-- page-body-wrapper ends -->
     </div>
@@ -92,98 +99,97 @@
 
 
     <script>
-    const baseURL = "{{ url('/') }}/";
+        const baseURL = "{{ url('/') }}/";
 
-    function toast(icon, text) {
-        Swal.fire({
-            icon: icon,
-            text: text,
-            toast: true,
-            position: 'top-right',
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true
-        })
-    }
-
-    function alert2(icon, title, text) {
-        Swal.fire({
-            icon: icon,
-            title: title,
-            text: text,
-        })
-    }
-
-    function format_nominal(nominal) {
-        if (typeof nominal === 'number') {
-            return nominal.toLocaleString();
-        }
-        if (!nominal) return '';
-        let unformattedNumber = nominal.replace(/,/g, '').replace(/[^\d-]/g, "");
-        return Number(unformattedNumber).toLocaleString();
-    }
-
-    function formatRupiah(angka, prefix) {
-        var number_string = String(angka).replace(/[^,\d]/g, ''),
-            split = number_string.split(','),
-            sisa = split[0].length % 3,
-            rupiah = split[0].substr(0, sisa),
-            ribuan = split[0].substr(sisa).match(/\d{3}/gi);
-
-        if (ribuan) {
-            var separator = sisa ? '.' : '';
-            rupiah += separator + ribuan.join('.');
+        function toast(icon, text) {
+            Swal.fire({
+                icon: icon,
+                text: text,
+                toast: true,
+                position: 'top-right',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            })
         }
 
-        var decimal = split[1] !== undefined ? split[1] : '';
-        var koma = decimal.length > 2 ? decimal.substr(0, 2) : decimal;
+        function alert2(icon, title, text) {
+            Swal.fire({
+                icon: icon,
+                title: title,
+                text: text,
+            })
+        }
 
-        rupiah = split[1] !== undefined ? rupiah + ',' + koma : rupiah;
-        var minus = angka < 0 ? '- ' : '';
-        return prefix === undefined ? minus + rupiah : (rupiah ? 'Rp. ' + minus + rupiah : '');
-    }
+        function format_nominal(nominal) {
+            if (typeof nominal === 'number') {
+                return nominal.toLocaleString();
+            }
+            if (!nominal) return '';
+            let unformattedNumber = nominal.replace(/,/g, '').replace(/[^\d-]/g, "");
+            return Number(unformattedNumber).toLocaleString();
+        }
 
-    function format_date_ymd(originalDateString) {
-        if (!originalDateString || originalDateString === '0000-00-00 00:00:00') return '';
-        return originalDateString.split(" ")[0];
-    }
+        function formatRupiah(angka, prefix) {
+            var number_string = String(angka).replace(/[^,\d]/g, ''),
+                split = number_string.split(','),
+                sisa = split[0].length % 3,
+                rupiah = split[0].substr(0, sisa),
+                ribuan = split[0].substr(sisa).match(/\d{3}/gi);
 
-    function format_date_dmy(originalDateString) {
-        if (!originalDateString || originalDateString === '0000-00-00 00:00:00') return '';
-        let [date] = originalDateString.split(" ");
-        let [y, m, d] = date.split("-");
-        return `${d}-${m}-${y}`;
-    }
+            if (ribuan) {
+                var separator = sisa ? '.' : '';
+                rupiah += separator + ribuan.join('.');
+            }
 
-    function format_date_hm(originalDateString) {
-        if (!originalDateString || originalDateString === '0000-00-00 00:00:00') return '';
-        let time = originalDateString.split(" ")[1];
-        let [h, min] = time.split(":");
-        return `${h}:${min}`;
-    }
+            var decimal = split[1] !== undefined ? split[1] : '';
+            var koma = decimal.length > 2 ? decimal.substr(0, 2) : decimal;
 
-    $(document).ready(function() {
-        $('.select2').select2();
-        $('.datepicker').datepicker({
-            format: 'yyyy-mm-dd'
+            rupiah = split[1] !== undefined ? rupiah + ',' + koma : rupiah;
+            var minus = angka < 0 ? '- ' : '';
+            return prefix === undefined ? minus + rupiah : (rupiah ? 'Rp. ' + minus + rupiah : '');
+        }
+
+        function format_date_ymd(originalDateString) {
+            if (!originalDateString || originalDateString === '0000-00-00 00:00:00') return '';
+            return originalDateString.split(" ")[0];
+        }
+
+        function format_date_dmy(originalDateString) {
+            if (!originalDateString || originalDateString === '0000-00-00 00:00:00') return '';
+            let [date] = originalDateString.split(" ");
+            let [y, m, d] = date.split("-");
+            return `${d}-${m}-${y}`;
+        }
+
+        function format_date_hm(originalDateString) {
+            if (!originalDateString || originalDateString === '0000-00-00 00:00:00') return '';
+            let time = originalDateString.split(" ")[1];
+            let [h, min] = time.split(":");
+            return `${h}:${min}`;
+        }
+
+        $(document).ready(function() {
+            $('.select2').select2();
+            $('.datepicker').datepicker({
+                format: 'yyyy-mm-dd'
+            });
         });
-    });
-</script>
+    </script>
 
-{{-- Include additional scripts --}}
-@if(isset($scripts))
-    @if(is_array($scripts))
-        @foreach($scripts as $script)
-            @include($script)
-        @endforeach
-    @else
-        @include($scripts)
+    {{-- Include additional scripts --}}
+    @if (isset($scripts))
+        @if (is_array($scripts))
+            @foreach ($scripts as $script)
+                @include($script)
+            @endforeach
+        @else
+            @include($scripts)
+        @endif
     @endif
-@endif
 
-@stack('js')
+    @stack('js')
 
 </body>
+
 </html>
-
-

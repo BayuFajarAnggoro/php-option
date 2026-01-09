@@ -35,7 +35,7 @@
                     </div>
                 </a>
                 <div class="dropdown-menu center navbar-dropdown" aria-labelledby="profileDropdown">
-                    <a class="dropdown-item" href="{{ url('auth/logout') }}">
+                    <a class="dropdown-item" href="{{ url('Auth/logout') }}">
                         <i class="fa fa-sign-out mr-3"></i> Keluar
                     </a>
                 </div>

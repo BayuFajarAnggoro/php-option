@@ -13,7 +13,7 @@ trait HasDatatableParams
         return $this->page;
     }
 
-    public function setPage(int $page)
+    public function setPage($page)
     {
         $this->page = $page;
         return $this;
@@ -24,7 +24,7 @@ trait HasDatatableParams
         return $this->limit;
     }
 
-    public function setLimit(int $limit)
+    public function setLimit($limit)
     {
         $this->limit = $limit;
         return $this;

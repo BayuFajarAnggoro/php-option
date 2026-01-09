@@ -226,7 +226,7 @@ class PersonController extends Controller
             $result = $this->MstPerson->getByLogin($UserName, $Password, config('constants.PERSON_AGEN'));
 
             if ($result) {
-                if ($result->IsAktif != 1) {
+                if ($result['data']->IsAktif != 1) {
                     return response()->json([
                         'status' => false,
                         'message' => 'data person agen nonaktif, silahkan hubungi customer service'
@@ -235,13 +235,14 @@ class PersonController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'data' => $result
+                    'data' => $result['data'],
+                    'token'  => $result['token'],
                 ], 200);
             }
 
             return response()->json([
                 'status' => false,
-                'message' => 'data person agen tidak ditemukan'
+                'message' => 'data person agen tidak ditemukan',
             ], 404);
         }
 
@@ -249,7 +250,7 @@ class PersonController extends Controller
             $result = $this->MstPerson->getByLogin($UserName, $Password);
 
             if ($result) {
-                if ($result->IsAktif != 1) {
+                if ($result['data']->IsAktif != 1) {
                     return response()->json([
                         'status' => false,
                         'message' => 'data person jamaah nonaktif, silahkan hubungi customer service'
@@ -258,7 +259,8 @@ class PersonController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'data' => $result
+                    'data' => $result['data'],
+                    'token'  => $result['token'],
                 ], 200);
             }
 
@@ -288,7 +290,8 @@ class PersonController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'data' => $result
+                    'data' => $result['data'],
+                    'token'  => $result['token'],
                 ], 200);
             }
 

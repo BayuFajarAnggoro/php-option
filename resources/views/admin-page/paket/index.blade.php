@@ -32,6 +32,9 @@
                                                 <th>No.</th>
                                                 <th>Nama Paket</th>
                                                 <th>Tujuan Paket</th>
+                                                <th>Maskapai</th>
+                                                <th>Jenis Penerbangan</th>
+                                                <th>Landing Di</th>
                                                 <th>Tanggal Berangkat</th>
                                                 <th>Tanggal Selesai</th>
                                                 <th>Dokumen</th>
@@ -129,6 +132,15 @@
                             }
                             return kota;
                         }
+                    },
+                    {
+                        data: 'Maskapai'
+                    },
+                    {
+                        data: 'JenisPenerbangan'
+                    },
+                    {
+                        data: 'LandingDi'
                     },
                     {
                         data: null,

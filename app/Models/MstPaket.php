@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstPaket extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatableParams;
 
     protected $table = 'mstpaket';
     protected $primaryKey = 'IDPaket';
@@ -26,6 +27,9 @@ class MstPaket extends Model
         'IDPaket',
         'IDTravel',
         'NamaPaket',
+        'Maskapai',
+        'JenisPenerbangan',
+        'LandingDi',
         'Keterangan',
         'Deskripsi',
         'NarasiPaket',
@@ -54,6 +58,9 @@ class MstPaket extends Model
     protected static array $columnOrder = [
         null,
         'NamaPaket',
+        'Maskapai',
+        'JenisPenerbangan',
+        'LandingDi',
         'KotaTujuan',
         'TglBerangkat',
         'TglPulang',
@@ -78,7 +85,6 @@ class MstPaket extends Model
             ->first();
     }
 
-    // non-static wrapper so controllers can call instance methods (easier to mock in tests)
     public function detailInstance($IDTravel, $IDPaket)
     {
         return self::detail($IDTravel, $IDPaket);
@@ -221,69 +227,69 @@ class MstPaket extends Model
         return self::getSyaratPaket($IDTravel, $IDPaket);
     }
 
-    private static function findAll()
-    {
-        $query = DB::table('mstpaket as pk');
+    // private function findAll()
+    // {
+    //     $query = DB::table('mstpaket as pk');
 
-        if (self::getIDTravel()) {
-            $query->where('pk.IDTravel', self::getIDTravel());
-        }
+    //     if (self::getIDTravel()) {
+    //         $query->where('pk.IDTravel', self::getIDTravel());
+    //     }
 
-        if (self::getKotaTujuan()) {
-            $query->like('pk.KotaTujuan', self::getKotaTujuan());
-        }
+    //     if (self::getKotaTujuan()) {
+    //         $query->like('pk.KotaTujuan', self::getKotaTujuan());
+    //     }
 
-        if (self::getTglBerangkat()) {
-            $query->whereRaw('DATE(pk.TglBerangkat) = ?', [self::getTglBerangkat()]);
-        }
+    //     if (self::getTglBerangkat()) {
+    //         $query->whereRaw('DATE(pk.TglBerangkat) = ?', [self::getTglBerangkat()]);
+    //     }
 
-        if (self::getKategoriPaket()) {
-            $query->where('pk.KategoriPaket', self::getKategoriPaket());
-        }
+    //     if (self::getKategoriPaket()) {
+    //         $query->where('pk.KategoriPaket', self::getKategoriPaket());
+    //     }
 
-        if (self::getLimit() > 0) {
-            $query->limit(self::getLimit())
-                ->offset(self::getPage());
-        }
+    //     if ($this->getLimit() > 0) {
+    //         $query->limit($this->getLimit())
+    //             ->offset($this->getPage());
+    //     }
 
-        if (self::getCari()) {
-            $query->where(function ($q) {
-                $cari = self::getCari();
-                $q->where('pk.Keterangan', 'LIKE', "%{$cari}%")
-                    ->orWhere('pk.Deskripsi', 'LIKE', "%{$cari}%")
-                    ->orWhere('pk.NarasiPaket', 'LIKE', "%{$cari}%")
-                    ->orWhere('tv.NamaTravel', 'LIKE', "%{$cari}%");
-            });
-        }
+    //     if ($this->getCari()) {
+    //         $query->where(function ($q) {
+    //             $cari = $this->getCari();
+    //             $q->where('pk.Keterangan', 'LIKE', "%{$cari}%")
+    //                 ->orWhere('pk.Deskripsi', 'LIKE', "%{$cari}%")
+    //                 ->orWhere('pk.NarasiPaket', 'LIKE', "%{$cari}%")
+    //                 ->orWhere('tv.NamaTravel', 'LIKE', "%{$cari}%");
+    //         });
+    //     }
 
-        return $query->selectRaw("
-            pk.*,
-            tv.NamaTravel,
-            IF(DATE(pk.TglMaxBooking) > CURDATE(), 1, 0) AS EnableBook,
-            (
-                SELECT COUNT(*)
-                FROM jamaahpaket jp
-                WHERE jp.IDTravel = pk.IDTravel
-                  AND jp.IDPaket = pk.IDPaket
-                  AND jp.StatusJamaah IN ('" . config('constants.ST_JAMAAH_JAMAAH') . "', '" . config('constants.ST_JAMAAH_LEADER') . "')
-            ) AS JumlahPeserta,
-            bt.Value AS BiayaTrip,
-            tv.TelpCP,
-            tv.NamaCP
-        ")
-            ->join('msttravel as tv', 'pk.IDTravel', '=', 'tv.IDTravel')
-            ->leftJoin('transaksipromo as pr', function ($join) {
-                $join->on('pr.IDTravel', '=', 'pk.IDTravel')
-                    ->on('pr.IDPaket', '=', 'pk.IDPaket')
-                    ->whereRaw('NOW() BETWEEN pr.TglMulai AND pr.TglBerakhir');
-            })
-            ->leftJoin('sistemsetting as bt', function ($join) {
-                $join->where('bt.KodeSetting', SistemSetting::KODE_BIAYA_TRIP);
-            })
-            ->orderBy('pk.TglBerangkat', 'ASC')
-            ->get()
-            ->toArray();
-    }
+    //     return $query->selectRaw("
+    //         pk.*,
+    //         tv.NamaTravel,
+    //         IF(DATE(pk.TglMaxBooking) > CURDATE(), 1, 0) AS EnableBook,
+    //         (
+    //             SELECT COUNT(*)
+    //             FROM jamaahpaket jp
+    //             WHERE jp.IDTravel = pk.IDTravel
+    //               AND jp.IDPaket = pk.IDPaket
+    //               AND jp.StatusJamaah IN ('" . config('constants.ST_JAMAAH_JAMAAH') . "', '" . config('constants.ST_JAMAAH_LEADER') . "')
+    //         ) AS JumlahPeserta,
+    //         bt.Value AS BiayaTrip,
+    //         tv.TelpCP,
+    //         tv.NamaCP
+    //     ")
+    //         ->join('msttravel as tv', 'pk.IDTravel', '=', 'tv.IDTravel')
+    //         ->leftJoin('transaksipromo as pr', function ($join) {
+    //             $join->on('pr.IDTravel', '=', 'pk.IDTravel')
+    //                 ->on('pr.IDPaket', '=', 'pk.IDPaket')
+    //                 ->whereRaw('NOW() BETWEEN pr.TglMulai AND pr.TglBerakhir');
+    //         })
+    //         ->leftJoin('sistemsetting as bt', function ($join) {
+    //             $join->where('bt.KodeSetting', SistemSetting::KODE_BIAYA_TRIP);
+    //         })
+    //         ->orderBy('pk.TglBerangkat', 'ASC')
+    //         ->get()
+    //         ->toArray();
+    // }
 
     public static function getIDTravel()
     {
@@ -695,6 +701,7 @@ class MstPaket extends Model
         return DB::table('mstpaket')
             ->join('msttravel', 'msttravel.IDTravel', '=', 'mstpaket.IDTravel')
             ->leftJoin('mstkab', 'msttravel.IDKab', '=', 'mstkab.IDKab')
+            ->leftJoin('mstmaskapai', 'mstpaket.maskapai', '=', 'mstmaskapai.maskapai')
             ->where($where)
             ->first();
     }
@@ -1126,9 +1133,7 @@ class MstPaket extends Model
         return $query->get()->toArray();
     }
 
-    /**
-     * Find katalog paket public with filters
-     */
+
     public function findKatalogPublic(
         $page = 0,
         $limit = 10,

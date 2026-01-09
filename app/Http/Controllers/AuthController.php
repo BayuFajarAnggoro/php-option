@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Models\PasswordReset;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 
@@ -70,14 +71,34 @@ class AuthController extends Controller
         ]);
 
 
-        $user = UserLogin::where('UserName', $request->UserName)
-            ->where('UserPsw', md5($request->UserPsw))
-            ->first();
+        $user = UserLogin::where('UserName', $request->UserName)->first();
 
         if (!$user) {
             return response()->json([
                 'status' => false,
                 'message' => 'Username atau password salah'
+            ]);
+        }
+
+        if (Hash::needsRehash($user->UserPsw) === false) {
+
+            if (!Hash::check($request->UserPsw, $user->UserPsw)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Username atau password salah'
+                ]);
+            }
+
+        } else {
+
+            if ($user->UserPsw !== md5($request->UserPsw)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Username atau password salah'
+                ]);
+            }
+            $user->update([
+                'UserPsw' => Hash::make($request->UserPsw)
             ]);
         }
 

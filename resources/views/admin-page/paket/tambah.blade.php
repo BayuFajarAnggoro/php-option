@@ -164,7 +164,7 @@
                 background-color: #0056b3 !important;
             }
         </style>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     @endpush
 
     <div class="main-panel">
@@ -191,7 +191,7 @@
                                         <label>Kategori Paket</label>
                                         <select name="KategoriPaket" class="form-control select2" required>
                                             <option value="">Pilih Kategori</option>
-                                            @foreach (['UMRAH', 'HAJI PLUS', 'DOMESTIK', 'MANCANEGARA'] as $kat)
+                                            @foreach ($KategoriPaket as $kat)
                                                 <option value="{{ $kat }}"
                                                     {{ ($paket->KategoriPaket ?? '') === $kat ? 'selected' : '' }}>
                                                     {{ $kat }}
@@ -205,7 +205,7 @@
                                         <label>Keberangkatan</label>
                                         <input type="text" name="TglBerangkat" id="TglBerangkat"
                                             class="form-control datepicker"
-                                            value="{{ isset($paket->TglBerangkat) ? \Carbon\Carbon::parse($paket->TglBerangkat)->format('Y-m-d') : '' }}">
+                                            value="{{ isset($paket->TglBerangkat) ? datetime_to_date($paket->TglBerangkat) : '' }}">
                                     </div>
 
                                     {{-- Tanggal Pulang --}}
@@ -213,7 +213,40 @@
                                         <label>Kepulangan</label>
                                         <input type="text" name="TglPulang" id="TglPulang"
                                             class="form-control datepicker"
-                                            value="{{ isset($paket->TglPulang) ? \Carbon\Carbon::parse($paket->TglPulang)->format('Y-m-d') : '' }}">
+                                            value="{{ isset($paket->TglPulang) ? datetime_to_date($paket->TglPulang) : '' }}">
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label>Maskapai</label>
+                                        <select name="Maskapai" class="form-control select2" required>
+                                            <option value="">Pilih Maskapai</option>
+                                            @foreach ($Maskapai as $mskp)
+                                                <option value="{{ $mskp->maskapai }}"
+                                                    {{ ($paket->Maskapai ?? '') === $mskp->maskapai ? 'selected' : '' }}>
+                                                    {{ $mskp->maskapai }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label>Jenis Penerbangan</label>
+                                        <select name="JenisPenerbangan" class="form-control select2" required>
+                                            <option value="">Pilih Jenis Penerbangan</option>
+                                            @foreach ($JenisPenerbangan as $jp)
+                                                <option value="{{ $jp }}"
+                                                    {{ ($paket->JenisPenerbangan ?? '') === $jp ? 'selected' : '' }}>
+                                                    {{ $jp }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label>Landing Di</label>
+                                        <input type="text" name="LandingDi" class="form-control"
+                                            placeholder="Masukkan Landing Di" value="{{ $paket->LandingDi ?? '' }}"
+                                            required>
                                     </div>
 
                                     {{-- Deskripsi --}}
@@ -286,7 +319,8 @@
                                             <input type="text" id="InputExFasilitas" class="form-control"
                                                 placeholder="Exclude Fasilitas">
                                             <div class="input-group-append">
-                                                <button class="btn btn-sm btn-primary" type="button" id="add-exfasilitas">
+                                                <button class="btn btn-sm btn-primary" type="button"
+                                                    id="add-exfasilitas">
                                                     <i class="fa fa-plus"></i>
                                                 </button>
                                             </div>
@@ -302,8 +336,6 @@
                                             class="form-control datepicker">
                                     </div>
 
-
-                                    {{-- Biaya Quad --}}
                                     <div class="form-group col-md-6">
                                         <label>Biaya Quad</label>
                                         <div class="input-group">
@@ -313,7 +345,6 @@
                                         </div>
                                     </div>
 
-                                    {{-- Biaya Triple --}}
                                     <div class="form-group col-md-6">
                                         <label>Biaya Triple</label>
                                         <div class="input-group">
@@ -323,7 +354,6 @@
                                         </div>
                                     </div>
 
-                                    {{-- Biaya Double --}}
                                     <div class="form-group col-md-6">
                                         <label>Biaya Double</label>
                                         <div class="input-group">
@@ -332,7 +362,6 @@
                                                 value="{{ $paket->BiayaDouble ?? '' }}">
                                         </div>
                                     </div>
-
 
                                     <div class="form-group col-md-12">
                                         <label for="">Hotel</label>
@@ -506,7 +535,6 @@
     </div>
 @endsection
 @push('js')
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
     <script>
@@ -514,24 +542,20 @@
         let currentInputId = null;
         let currentPreviewRow = null;
 
-        // Update quality value display
         $(document).ready(function() {
             $('#qualitySlider').on('input', function() {
                 $('#qualityValue').text(this.value + '%');
             });
         });
 
-        // Initialize Cropper for input element
         function initializeCropper(inputId) {
             const $input = $(inputId);
             if ($input.length === 0) return;
 
-            // Create file input
             const fileInputHtml =
                 `<input type="file" accept="image/png, image/jpeg, image/jpg" class="form-control cropper-file-input">`;
             $input.after(fileInputHtml);
 
-            // Handle file selection
             $input.next('.cropper-file-input').on('change', function(e) {
                 const file = e.target.files[0];
                 if (!file) return;
@@ -551,17 +575,14 @@
             });
         }
 
-        // Open Cropper Modal
         function openCropperModal(imageSrc) {
             $('#cropperModal').show();
             $('#cropperImage').attr('src', imageSrc);
 
-            // Destroy previous cropper
             if (cropper) {
                 cropper.destroy();
             }
 
-            // Initialize new cropper
             setTimeout(function() {
                 cropper = new Cropper(document.getElementById('cropperImage'), {
                     aspectRatio: 1,

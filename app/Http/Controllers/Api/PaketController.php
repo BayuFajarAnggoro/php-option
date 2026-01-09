@@ -64,7 +64,6 @@ class PaketController extends Controller
         $KategoriPaket = $request->query('KategoriPaket');
 
         $limit = $dashboard ? 7 : 10;
-
         $result = $this->MstPaket->findKatalogAgen(
             $IDPerson,
             $page,

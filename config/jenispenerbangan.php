@@ -1,0 +1,3 @@
+<?php
+
+return ['direct','transit'];
