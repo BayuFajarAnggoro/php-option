@@ -1,3 +1,6 @@
+.well-known
+cgi-bin
+.htaccess
 *.log
 .DS_Store
 .env
