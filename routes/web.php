@@ -55,10 +55,11 @@ Route::post('auth/sendemail', [AuthController::class, 'sendEmail']);
 
 
 
-Route::middleware(['custom'])->prefix('admin')->group(function () {
-
-    Route::get('Auth/logout', [AuthController::class, 'logout'])
+Route::get('auth/logout', [AuthController::class, 'logout'])
+    ->middleware(['custom'])
     ->name('auth.logout');
+
+Route::middleware(['custom'])->prefix('admin')->group(function () {
 
     Route::get('dashboard', [DashboardController::class, 'index']);
     Route::get('dashboard', [DashboardController::class, 'index']);

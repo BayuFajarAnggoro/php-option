@@ -1120,6 +1120,6 @@
         }
     </script>
     <script async defer
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w&libraries=places&callback=initMap">
+        src="https://maps.googleapis.com/maps/api/js?key={{ config('constants.AUTH_MAPS') }}&libraries=places&callback=initMap">
     </script>
 @endpush

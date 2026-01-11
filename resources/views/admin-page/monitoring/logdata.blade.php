@@ -48,7 +48,7 @@
 @push('js')
 
 <script async defer
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w&language=id&region=ID&callback=init">
+        src="https://maps.googleapis.com/maps/api/js?key={{ config('constants.AUTH_MAPS') }}&language=id&region=ID&callback=init">
 </script>
 
 <script type="text/javascript">

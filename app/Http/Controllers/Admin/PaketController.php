@@ -44,8 +44,8 @@ class PaketController extends Controller
     {
         return view('admin-page.paket.tambah', [
             'menu' => 'Manajemen Paket',
-            'JenisPenerbangan' => config('jenispenerbangan'),
-            'KategoriPaket' => config('kategoripaket'),
+            'JenisPenerbangan' => config('constants.JENIS_PENERBANGAN'),
+            'KategoriPaket' => config('constants.KATEGORI_PAKET'),
             'Maskapai' => MstMaskapai::select('maskapai')->where('isactive',1)->get()
         ]);
     }
@@ -59,8 +59,8 @@ class PaketController extends Controller
             'paket'        => MstPaket::where('IDPaket', $id)->first(),
             'syaratpaket'  => SyaratPaket::where('IDPaket', $id)->get()->toJson(),
             'hotelpaket'   => HotelPaket::where('IDPaket', $id)->get()->toJson(),
-            'JenisPenerbangan' => config('jenispenerbangan'),
-            'KategoriPaket' => config('kategoripaket'),
+            'JenisPenerbangan' => config('constants.JENIS_PENERBANGAN'),
+            'KategoriPaket' => config('constants.KATEGORI_PAKET'),
             'Maskapai' => MstMaskapai::select('maskapai')->where('isactive',1)->get()
         ]);
     }

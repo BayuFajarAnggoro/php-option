@@ -32,7 +32,7 @@ class BiayaAplikasiController extends Controller
                 'IDTravel',
                 $this->IDTravel
             )->where('IsAktif', 1)->get(),
-            'bank'  => config('bank'),
+            'bank'  => config('constants.BANK'),
         ]);
     }
 
