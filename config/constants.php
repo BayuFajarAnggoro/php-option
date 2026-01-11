@@ -8,8 +8,8 @@ return [
     'ST_JAMAAH_LEADER' => 'LEADER',
 
     'X_CALLBACK_TOKEN' => env('X_CALLBACK_TOKEN') ||'',
-    'AUTH_XENDIT' => env('XENDIT_KEY') || 'Basic eG5kX2RldmVsb3BtZW50X09vbUFmT1V0aCtHb3dzWTZMZUpPSHpMQ1p0U2o4NEo5a1hEbitSeGovbUhXK2J5aERRVnhoZz09Og==',
-    'AUTH_MAPS' => env('GOOGLE_MAPS_KEY') || 'AIzaSyCaX_RkNdrKRsaMYOp9PCOj11JgrZNgR6w',
+    'AUTH_XENDIT' => env('XENDIT_KEY'),
+    'AUTH_MAPS' => env('GOOGLE_MAPS_KEY'),
     'JENIS_PENERBANGAN' => ['direct', 'transit'],
     'KATEGORI_PAKET' => ['UMRAH', 'HAJI PLUS', 'DOMESTIK', 'MANCANEGARA'],
     'BANK' => [
