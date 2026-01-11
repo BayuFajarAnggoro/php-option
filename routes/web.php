@@ -49,13 +49,17 @@ Route::get('Paket/get_itenerary_hari/{encodedIDPaket}/{encodedIDTravel}/{HariKe}
 Route::get('auth/login', [AuthController::class, 'index'])->name('auth.login.page');
 Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
 Route::get('auth/lupapassword', [AuthController::class, 'lupaPassword'])->name('auth.lupa');
-Route::post('Auth/sendemail', [AuthController::class, 'sendEmail']);
+Route::get('auth/resetpassword', [AuthController::class, 'resetPassword'])->name('auth.reset');
+Route::post('auth/updatepassword', [AuthController::class, 'updatePassword']);
+Route::post('auth/sendemail', [AuthController::class, 'sendEmail']);
 
-Route::get('Auth/logout', [AuthController::class, 'logout'])
-    ->name('auth.logout')
-    ->middleware('custom');
+
 
 Route::middleware(['custom'])->prefix('admin')->group(function () {
+
+    Route::get('Auth/logout', [AuthController::class, 'logout'])
+    ->name('auth.logout');
+
     Route::get('dashboard', [DashboardController::class, 'index']);
     Route::get('dashboard', [DashboardController::class, 'index']);
     Route::get('dashboard/grafikPerjalananBulanan', [DashboardController::class, 'grafikPerjalananBulanan'])->name('admin.dashboard.grafikPerjalananBulanan');

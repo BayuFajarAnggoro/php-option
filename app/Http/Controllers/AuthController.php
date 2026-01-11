@@ -33,7 +33,7 @@ class AuthController extends Controller
     public function lupaPassword()
     {
         return view('auth.lupa-password', [
-            'menu' => 'Lupa Password'
+            'menu' => 'Lupa Password',
         ]);
     }
 
@@ -88,7 +88,6 @@ class AuthController extends Controller
                     'message' => 'Username atau password salah'
                 ]);
             }
-
         } else {
 
             if ($user->UserPsw !== md5($request->UserPsw)) {
@@ -220,5 +219,41 @@ class AuthController extends Controller
                 'error' => $e->getMessage()
             ]);
         }
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $password = $request->input('Password');
+        $confirm  = $request->input('PasswordConfirm');
+        $token    = $request->input('token');
+
+        if ($password !== $confirm) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Konfirmasi password tidak sesuai'
+            ], 422);
+        }
+
+        $passwordReset = PasswordReset::where('token', $token)->first();
+
+        if (!$passwordReset) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Token tidak valid'
+            ], 404);
+        }
+
+        UserLogin::where('UserName', $passwordReset->UserName)
+            ->update([
+                'UserPsw' => Hash::make($password)
+            ]);
+
+        PasswordReset::where('token', $token)->delete();
+
+        return response()->json([
+            'status'   => true,
+            'message'  => 'Berhasil mengubah password',
+            'redirect' => url('auth/login')
+        ], 200);
     }
 }

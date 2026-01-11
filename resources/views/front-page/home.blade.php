@@ -213,10 +213,14 @@
         </div>
     </div>
 </section>
+
+@endsection
+@push('js')
+
 <script>
     document.getElementById('filter-kategori').addEventListener('change', function() {
         document.getElementById('form-kategori').submit();
     });
 </script>
 
-@endsection
+@endpush

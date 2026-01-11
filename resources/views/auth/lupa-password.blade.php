@@ -44,6 +44,9 @@
             </div>
         </div>
     </div>
+@endsection
+
+@push('js')
 
     <script>
         $(document).ready(function() {
@@ -54,8 +57,11 @@
                 $('#btn-submit').text('Memproses...')
                 const formData = $("#form-reset").serializeArray();
                 $.ajax({
-                    url: `${baseURL}Auth/sendemail`,
+                    url: `${baseURL}auth/sendemail`,
                     type: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                    },
                     data: formData,
                     success: function(res) {
                         if (res.status) {
@@ -79,4 +85,4 @@
             }
         })
     </script>
-@endsection
+@endpush

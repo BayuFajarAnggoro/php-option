@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Log;
 
 class MstPerson extends Authenticatable
 {
@@ -329,34 +330,27 @@ class MstPerson extends Authenticatable
         $user = $query->first();
 
         if (!$user) {
-            return count($data) > 0 ? $data[0] : null;
+            return null;
         }
 
         if (Hash::needsRehash($user->Password) === false) {
             if (!Hash::check($Password, $user->Password)) {
-                return count($data) > 0 ? $data[0] : null;
+                return null;
             }
-        }
-
-        $user = MstPerson::where('UserName', $UserNameOrNoHP)->first();
-        if ($user->Password === md5($Password)) {
-
-            $user->update([
-                     'Password' => Hash::make($Password)
+        } else {
+            if ($user->Password === md5($Password)) {
+                $user->update([
+                    'Password' => Hash::make($Password)
                 ]);
+            } else {
+                return null;
+            }
         }
 
         $token = $user->createToken('api-token')->plainTextToken;
 
         $query = DB::table('mstperson as p')
-            ->where(function ($q) use ($UserNameOrNoHP) {
-                $q->where('p.UserName', $UserNameOrNoHP)
-                    ->orWhere('p.NoHP', $UserNameOrNoHP);
-            });
-
-        if ($StatusPerson !== null) {
-            $query->where('p.StatusPerson', $StatusPerson);
-        }
+            ->where('p.IDPerson', $user->IDPerson);
 
         $data = [
             'data' => $this->findAll($query)[0],
@@ -412,6 +406,14 @@ class MstPerson extends Authenticatable
             ->toArray();
     }
 
+    public function findTokenPerson(array $somePerson)
+    {
+        return self::whereIn('IDPerson', $somePerson)
+            ->pluck('Token')
+            ->filter() // buang null
+            ->values()
+            ->toArray();
+    }
 
 
     public static function generateRandomString(int $length = 6): string
