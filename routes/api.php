@@ -18,18 +18,21 @@ use App\Http\Controllers\Api\PengumumanController;
 
 
 Route::prefix('person')->group(function () {
-        Route::get('/detail/{IDPerson}', [PersonController::class, 'detail']);
         Route::put('/', [PersonController::class, 'update']);
-        Route::put('/hapus', [PersonController::class, 'hapus']);
-        Route::post('/', [PersonController::class, 'store']);
         Route::get('/login', [PersonController::class, 'login']);
         Route::post('/verifikasi', [PersonController::class, 'verifikasi']);
         Route::post('/forgotpass', [PersonController::class, 'forgotpass']);
         Route::put('/password', [PersonController::class, 'password']);
-        Route::post('/photo', [PersonController::class, 'photo']);
     });
 
 Route::middleware(['auth:sanctum'])->group(function () {
+
+    Route::prefix('person')->group(function () {
+        Route::get('/detail/{IDPerson}', [PersonController::class, 'detail']);
+        Route::post('/photo', [PersonController::class, 'photo']);
+        Route::post('/', [PersonController::class, 'store']);
+        Route::put('/hapus', [PersonController::class, 'hapus']);
+    });
 
     Route::post('/logout', [PersonController::class, 'logout']);
 
