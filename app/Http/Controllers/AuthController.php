@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Models\PasswordReset;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 
@@ -32,7 +33,7 @@ class AuthController extends Controller
     public function lupaPassword()
     {
         return view('auth.lupa-password', [
-            'menu' => 'Lupa Password'
+            'menu' => 'Lupa Password',
         ]);
     }
 
@@ -70,14 +71,33 @@ class AuthController extends Controller
         ]);
 
 
-        $user = UserLogin::where('UserName', $request->UserName)
-            ->where('UserPsw', md5($request->UserPsw))
-            ->first();
+        $user = UserLogin::where('UserName', $request->UserName)->first();
 
         if (!$user) {
             return response()->json([
                 'status' => false,
                 'message' => 'Username atau password salah'
+            ]);
+        }
+
+        if (Hash::needsRehash($user->UserPsw) === false) {
+
+            if (!Hash::check($request->UserPsw, $user->UserPsw)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Username atau password salah'
+                ]);
+            }
+        } else {
+
+            if ($user->UserPsw !== md5($request->UserPsw)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Username atau password salah'
+                ]);
+            }
+            $user->update([
+                'UserPsw' => Hash::make($request->UserPsw)
             ]);
         }
 
@@ -199,5 +219,41 @@ class AuthController extends Controller
                 'error' => $e->getMessage()
             ]);
         }
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $password = $request->input('Password');
+        $confirm  = $request->input('PasswordConfirm');
+        $token    = $request->input('token');
+
+        if ($password !== $confirm) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Konfirmasi password tidak sesuai'
+            ], 422);
+        }
+
+        $passwordReset = PasswordReset::where('token', $token)->first();
+
+        if (!$passwordReset) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Token tidak valid'
+            ], 404);
+        }
+
+        UserLogin::where('UserName', $passwordReset->UserName)
+            ->update([
+                'UserPsw' => Hash::make($password)
+            ]);
+
+        PasswordReset::where('token', $token)->delete();
+
+        return response()->json([
+            'status'   => true,
+            'message'  => 'Berhasil mengubah password',
+            'redirect' => url('auth/login')
+        ], 200);
     }
 }

@@ -216,6 +216,16 @@ class PersonController extends Controller
         ], 500);
     }
 
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Logout berhasil'
+        ]);
+    }
+
     public function login(Request $request)
     {
         $StatusPerson = $request->query('StatusPerson');
@@ -226,7 +236,7 @@ class PersonController extends Controller
             $result = $this->MstPerson->getByLogin($UserName, $Password, config('constants.PERSON_AGEN'));
 
             if ($result) {
-                if ($result->IsAktif != 1) {
+                if ($result['data']->IsAktif != 1) {
                     return response()->json([
                         'status' => false,
                         'message' => 'data person agen nonaktif, silahkan hubungi customer service'
@@ -235,13 +245,14 @@ class PersonController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'data' => $result
+                    'data' => $result['data'],
+                    'token'  => $result['token'],
                 ], 200);
             }
 
             return response()->json([
                 'status' => false,
-                'message' => 'data person agen tidak ditemukan'
+                'message' => 'data person agen tidak ditemukan',
             ], 404);
         }
 
@@ -249,7 +260,7 @@ class PersonController extends Controller
             $result = $this->MstPerson->getByLogin($UserName, $Password);
 
             if ($result) {
-                if ($result->IsAktif != 1) {
+                if ($result['data']->IsAktif != 1) {
                     return response()->json([
                         'status' => false,
                         'message' => 'data person jamaah nonaktif, silahkan hubungi customer service'
@@ -258,7 +269,8 @@ class PersonController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'data' => $result
+                    'data' => $result['data'],
+                    'token'  => $result['token'],
                 ], 200);
             }
 
@@ -272,14 +284,14 @@ class PersonController extends Controller
             $result = $this->MstPerson->getByLogin($UserName, $Password, config('constants.PERSON_JAMAAH'));
 
             if ($result) {
-                if ($result->IsAktif != 1) {
+                if ($result['data']->IsAktif != 1) {
                     return response()->json([
                         'status' => false,
                         'message' => 'data person jamaah nonaktif, silahkan hubungi customer service'
                     ], 404);
                 }
 
-                if ($result->IsVerified != 1) {
+                if ($result['data']->IsVerified != 1) {
                     return response()->json([
                         'status' => false,
                         'message' => 'data person jamaah belum terverifikasi, silahkan hubungi customer service'
@@ -288,7 +300,8 @@ class PersonController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'data' => $result
+                    'data' => $result['data'],
+                    'token'  => $result['token'],
                 ], 200);
             }
 
@@ -450,7 +463,7 @@ class PersonController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'field ' . $param . ' is required',
-                'data'=> $request->hasFile($param)
+                'data' => $request->hasFile($param)
             ], 406);
         }
 
@@ -504,9 +517,9 @@ class PersonController extends Controller
         Mail::send('emails.verification', [
             'appName' => $appName,
             'KodeVerifikasi' => $data['KodeVerifikasi']
-        ], function($message) use ($data, $appName) {
+        ], function ($message) use ($data, $appName) {
             $message->to($data['Email'])
-                    ->subject("Verifikasi Pendaftaran Akun $appName");
+                ->subject("Verifikasi Pendaftaran Akun $appName");
         });
     }
 
@@ -520,9 +533,9 @@ class PersonController extends Controller
             'NamaJamaah' => $person->NamaJamaah,
             'urlResetPass' => url('/person/resetpass?auth='),
             'EmailAdmin' => $emailAdmin,
-        ], function($message) use ($person, $appName) {
+        ], function ($message) use ($person, $appName) {
             $message->to($person->Email)
-                    ->subject("Atur Ulang Kata Sandi Akun $appName");
+                ->subject("Atur Ulang Kata Sandi Akun $appName");
         });
     }
 
@@ -533,9 +546,11 @@ class PersonController extends Controller
 
         foreach ($voucherSettings as $setting) {
 
-            if (isset($data['IDPersonReferral'])
+            if (
+                isset($data['IDPersonReferral'])
                 && $setting->KodeSetting == SistemSetting::KODE_VOUCHER_REFERRAL
-                && $setting->Value1 == 'AKTIF') {
+                && $setting->Value1 == 'AKTIF'
+            ) {
 
                 $this->VoucherPerson->create([
                     'IDPerson' => $data['IDPersonReferral'],
@@ -543,14 +558,16 @@ class PersonController extends Controller
                     'Kredit' => 0,
                     'NamaVoucher' => $setting->Jenis,
                     'Keterangan' => "Pendapatan referral dari pendaftaran jamaah atas nama "
-                                  . strtoupper($data['NamaJamaah']) . " (" . $data['IDPerson'] . ").",
+                        . strtoupper($data['NamaJamaah']) . " (" . $data['IDPerson'] . ").",
                     'IsKlaim' => 0,
                 ]);
             }
 
 
-            if ($setting->KodeSetting == SistemSetting::KODE_VOUCHER_PENDAFTARAN
-                && $setting->Value1 == 'AKTIF') {
+            if (
+                $setting->KodeSetting == SistemSetting::KODE_VOUCHER_PENDAFTARAN
+                && $setting->Value1 == 'AKTIF'
+            ) {
 
                 $this->VoucherPerson->create([
                     'IDPerson' => $data['IDPerson'],

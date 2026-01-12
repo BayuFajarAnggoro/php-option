@@ -29,6 +29,8 @@
     <script src="{{ asset('assets/js/jquery.js') }}"></script>
 
     <link rel="stylesheet" href="{{ asset('assets/css/sweetalert2.min.css') }}">
+
+    @stack('css')
 </head>
 
 <body class="bg-cover"
@@ -73,6 +75,7 @@
         }
     </script>
 
+@stack('js')
 </body>
 
 </html>

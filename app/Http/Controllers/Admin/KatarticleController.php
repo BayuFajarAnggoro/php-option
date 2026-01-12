@@ -25,7 +25,7 @@ class KatarticleController extends Controller
 
     public function index()
     {
-        return view('admin-page.katlokasi.index', [
+        return view('admin-page.katartikel.index', [
             'menu' => 'Kategori Artikel',
             'jenisKonten' => 'ARTIKEL'
         ]);
@@ -33,7 +33,7 @@ class KatarticleController extends Controller
 
     public function tambah()
     {
-        return view('admin-page.katlokasi.tambah', [
+        return view('admin-page.katartikel.tambah', [
             'menu' => 'Kategori Artikel'
         ]);
     }
@@ -44,8 +44,8 @@ class KatarticleController extends Controller
 
         $data = MstKategoriKonten::where('IDKatKonten', $id)->first();
 
-        return view('admin-page.katlokasi.tambah', [
-            'menu' => 'Kategori Lokasi',
+        return view('admin-page.katartikel.tambah', [
+            'menu' => 'Kategori Artikel',
             'data' => $data
         ]);
     }
@@ -90,12 +90,12 @@ class KatarticleController extends Controller
             MstKategoriKonten::where('IDKatKonten', $id)->update($data);
 
             $this->serverLog
-                ->insertLog($id, 'Edit', 'Kategori Lokasi');
+                ->insertLog($id, 'Edit', 'Kategori Artikel');
 
             return response()->json([
                 'status'   => true,
-                'message'  => 'Berhasil mengedit kategori lokasi',
-                'redirect' => url('admin/Katlokasi')
+                'message'  => 'Berhasil mengedit kategori artikel',
+                'redirect' => url('admin/katarticle')
             ]);
         }
 
@@ -105,12 +105,12 @@ class KatarticleController extends Controller
         MstKategoriKonten::create($data);
 
         $this->serverLog
-            ->insertLog($newID, 'Tambah', 'Kategori Lokasi');
+            ->insertLog($newID, 'Tambah', 'Kategori Artikel');
 
         return response()->json([
             'status'   => true,
-            'message'  => 'Berhasil menambah kategori lokasi',
-            'redirect' => url('admin/Katlokasi')
+            'message'  => 'Berhasil menambah kategori artikel',
+            'redirect' => url('admin/katarticle')
         ]);
     }
 
@@ -127,14 +127,14 @@ class KatarticleController extends Controller
             ->insertLog(
                 $id,
                 $isAktif == 1 ? 'Nonaktifkan' : 'Aktifkan',
-                'Kategori Lokasi'
+                'Kategori Artikel'
             );
 
         return response()->json([
             'status'  => true,
             'message' => $isAktif == 1
-                ? 'Berhasil menonaktifkan kategori lokasi'
-                : 'Berhasil mengaktifkan kategori lokasi'
+                ? 'Berhasil menonaktifkan kategori artikel'
+                : 'Berhasil mengaktifkan kategori artikel'
         ]);
     }
 
@@ -145,32 +145,32 @@ class KatarticleController extends Controller
         try {
             $id = $request->query('id');
 
-            $katlokasi = MstKategoriKonten::where('IDKatKonten', $id)->first();
+            $katartikel = MstKategoriKonten::where('IDKatKonten', $id)->first();
 
-            if (!$katlokasi) {
+            if (!$katartikel) {
                 return response()->json([
                     'status'  => false,
-                    'message' => 'Kategori lokasi tidak ditemukan'
+                    'message' => 'Kategori artikel tidak ditemukan'
                 ]);
             }
 
-            if (!empty($katlokasi->IconKategori)) {
-                $this->deleteFile('assets/konten/' . $katlokasi->IconKategori);
+            if (!empty($katartikel->IconKategori)) {
+                $this->deleteFile('assets/konten/' . $katartikel->IconKategori);
             }
 
             MstKategoriKonten::where('IDKatKonten', $id)->delete();
 
             $this->serverLog
-                ->insertLog($id, 'Hapus', 'Kategori Lokasi');
+                ->insertLog($id, 'Hapus', 'Kategori Artikel');
 
             return response()->json([
                 'status'  => true,
-                'message' => 'Berhasil menghapus kategori lokasi'
+                'message' => 'Berhasil menghapus kategori artikel'
             ]);
         } catch (\Throwable $th) {
             return response()->json([
                 'status'  => false,
-                'message' => 'Gagal menghapus kategori lokasi: ' . $th->getMessage()
+                'message' => 'Gagal menghapus kategori artikel: ' . $th->getMessage()
             ], 409);
         }
     }

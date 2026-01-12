@@ -49,7 +49,6 @@ class KotaController extends Controller
             'IsAktif'  => 1
         ];
 
-        /* === UPDATE === */
         if ($IDKota) {
 
             MstKota::where('IDKota', $IDKota)->update($kotaData);

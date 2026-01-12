@@ -15,6 +15,7 @@ use App\Traits\UploadFileTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use App\Models\MstMaskapai;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
@@ -42,7 +43,10 @@ class PaketController extends Controller
     public function tambah()
     {
         return view('admin-page.paket.tambah', [
-            'menu' => 'Manajemen Paket'
+            'menu' => 'Manajemen Paket',
+            'JenisPenerbangan' => config('constants.JENIS_PENERBANGAN'),
+            'KategoriPaket' => config('constants.KATEGORI_PAKET'),
+            'Maskapai' => MstMaskapai::select('maskapai')->where('isactive',1)->get()
         ]);
     }
 
@@ -55,6 +59,9 @@ class PaketController extends Controller
             'paket'        => MstPaket::where('IDPaket', $id)->first(),
             'syaratpaket'  => SyaratPaket::where('IDPaket', $id)->get()->toJson(),
             'hotelpaket'   => HotelPaket::where('IDPaket', $id)->get()->toJson(),
+            'JenisPenerbangan' => config('constants.JENIS_PENERBANGAN'),
+            'KategoriPaket' => config('constants.KATEGORI_PAKET'),
+            'Maskapai' => MstMaskapai::select('maskapai')->where('isactive',1)->get()
         ]);
     }
 
@@ -77,6 +84,9 @@ class PaketController extends Controller
                 'IDTravel'         => $IDTravel,
                 'TglBerangkat'     => $data['TglBerangkat'],
                 'TglPulang'        => $data['TglPulang'],
+                'Maskapai'         => $data['Maskapai'],
+                'JenisPenerbangan' => $data['JenisPenerbangan'],
+                'LandingDi'        => $data['LandingDi'],
                 'LamaHari'         => $data['LamaHari'],
                 'BiayaQuad'        => str_replace(',', '', $data['BiayaQuad']),
                 'BiayaTriple'      => str_replace(',', '', $data['BiayaTriple']),

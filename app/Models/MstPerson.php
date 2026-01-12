@@ -3,14 +3,19 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Laravel\Sanctum\HasApiTokens;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Hash;
+// use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Log;
 
-class MstPerson extends Model
+class MstPerson extends Authenticatable
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasApiTokens, Notifiable;
 
     protected $table = 'mstperson';
     protected $primaryKey = 'IDPerson';
@@ -46,6 +51,10 @@ class MstPerson extends Model
         'UserName',
         'Token',
         'IsVerified',
+    ];
+
+    protected $hidden = [
+        'Password',
     ];
 
     protected array $columnOrder = [
@@ -308,19 +317,46 @@ class MstPerson extends Model
 
     public function getByLogin($UserNameOrNoHP, $Password, $StatusPerson = null)
     {
-        $query = DB::table('mstperson as p')
-            ->where('p.Password', md5($Password))
-            ->where(function ($q) use ($UserNameOrNoHP) {
-                $q->where('p.UserName', $UserNameOrNoHP)
-                    ->orWhere('p.NoHP', $UserNameOrNoHP);
-            });
+        $data = [];
+        $query = MstPerson::where(function ($q) use ($UserNameOrNoHP) {
+            $q->where('UserName', $UserNameOrNoHP)
+                ->orWhere('NoHP', $UserNameOrNoHP);
+        });
 
         if ($StatusPerson !== null) {
-            $query->where('p.StatusPerson', $StatusPerson);
+            $query->where('StatusPerson', $StatusPerson);
         }
 
-        $data = $this->findAll($query);
-        return count($data) > 0 ? $data[0] : null;
+        $user = $query->first();
+
+        if (!$user) {
+            return null;
+        }
+
+        if (Hash::needsRehash($user->Password) === false) {
+            if (!Hash::check($Password, $user->Password)) {
+                return null;
+            }
+        } else {
+            if ($user->Password === md5($Password)) {
+                $user->update([
+                    'Password' => Hash::make($Password)
+                ]);
+            } else {
+                return null;
+            }
+        }
+
+        $token = $user->createToken('api-token')->plainTextToken;
+
+        $query = DB::table('mstperson as p')
+            ->where('p.IDPerson', $user->IDPerson);
+
+        $data = [
+            'data' => $this->findAll($query)[0],
+            'token' => $token
+        ];
+        return count($data) > 0 ? $data : null;
     }
 
     private function findAll($query)
@@ -370,6 +406,14 @@ class MstPerson extends Model
             ->toArray();
     }
 
+    public function findTokenPerson(array $somePerson)
+    {
+        return self::whereIn('IDPerson', $somePerson)
+            ->pluck('Token')
+            ->filter() // buang null
+            ->values()
+            ->toArray();
+    }
 
 
     public static function generateRandomString(int $length = 6): string

@@ -45,4 +45,18 @@ class SyaratPaket extends Model
 
         return (int)$lastID + 1;
     }
+
+    /**
+     * Get syarat paket by IDPaket
+     * 
+     * @param string $IDPaket
+     * @return \Illuminate\Support\Collection
+     */
+    public function getByPaket($IDPaket)
+    {
+        return DB::table($this->table)
+            ->where('IDPaket', $IDPaket)
+            ->orderBy('NoUrutSyarat', 'ASC')
+            ->get();
+    }
 }

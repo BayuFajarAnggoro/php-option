@@ -78,7 +78,7 @@
                     <div style="word-break: break-word;">{{ $email }}</div>
                 </div>
             </div>
-            <a href="{{ url('Auth/logout') }}" class="btn btn-primary">Log Out</a>
+            <a href="{{ url('auth/logout') }}" class="btn btn-primary">Log Out</a>
         </div>
     </ul>
 </nav>

@@ -8,7 +8,6 @@ use App\Models\UserLogin;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {

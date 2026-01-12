@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -93,9 +94,9 @@ class MstKategoriKonten extends Model
                 $q->where('NamaKategori', 'like', '%' . $this->getCari() . '%')
             )
             ->when(
-                $this->jenisKonten,
+                $this->getJenisKonten(),
                 fn($q) =>
-                $q->where('JenisKonten', $this->jenisKonten)
+                $q->where('JenisKonten', $this->getJenisKonten())
             )
             ->when(
                 $this->getLimit(),
@@ -111,8 +112,8 @@ class MstKategoriKonten extends Model
 
           $query = self::query();
 
-           if ($this->jenisKonten) {
-            $query->where('JenisKonten', $this->jenisKonten);
+           if ($this->getJenisKonten()) {
+            $query->where('JenisKonten', $this->getJenisKonten());
         }
 
 
@@ -146,6 +147,7 @@ class MstKategoriKonten extends Model
                 ->limit(request('length'));
         }
 
+        Log::info($query->get());
         return $query->get();
     }
 
@@ -158,8 +160,8 @@ class MstKategoriKonten extends Model
     {
         $query = DB::table($this->table);
 
-        if ($this->jenisKonten) {
-            $query->where('JenisKonten', $this->jenisKonten);
+        if ($this->getJenisKonten()) {
+            $query->where('JenisKonten', $this->getJenisKonten());
         }
 
         return $query->count();

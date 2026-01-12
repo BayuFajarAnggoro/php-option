@@ -100,7 +100,7 @@ class PembayaranController extends Controller
             'base_uri' => 'https://api.xendit.co/',
             'headers' => [
                 'Content-Type' => 'application/json',
-                'Authorization' => 'Basic eG5kX2RldmVsb3BtZW50X09vbUFmT1V0aCtHb3dzWTZMZUpPSHpMQ1p0U2o4NEo5a1hEbitSeGovbUhXK2J5aERRVnhoZz09Og==',
+                'Authorization' => config('constants.AUTH_XENDIT'),
             ],
         ]);
 
@@ -113,7 +113,7 @@ class PembayaranController extends Controller
 
     private function getNamaBank($kodeBank)
     {
-        foreach (config('bank') as $val) {
+        foreach (config('constants.BANK') as $val) {
             if ($val['code'] === $kodeBank) {
                 return $val['name'];
             }

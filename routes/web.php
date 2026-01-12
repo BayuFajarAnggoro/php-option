@@ -3,10 +3,11 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PaketController;
 use App\Http\Controllers\Admin\AgenController;
 use App\Http\Controllers\Admin\KotaController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\PaketController;
+use App\Http\Controllers\Admin\PaketController as AdminPaketController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CabangController;
 use App\Http\Controllers\Admin\JamaahController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Admin\KatarticleController;
 use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\PengeluarankasController;
 use App\Http\Controllers\Admin\EntryJamaahPaketController;
+use App\Http\Controllers\Admin\MaskapaiController;
 use App\Http\Controllers\Admin\Tagihan\CallbackController;
 use App\Http\Controllers\Admin\Tagihan\PembayaranController;
 use App\Http\Controllers\Admin\Tagihan\TerimabayarController;
@@ -38,16 +40,27 @@ use App\Http\Controllers\Admin\Tagihan\TagihantravelController;
 // });
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Public Paket Routes
+Route::get('Paket', [PaketController::class, 'index'])->name('paket.index');
+Route::get('Paket/detail', [PaketController::class, 'detail'])->name('paket.detail');
+Route::get('Paket/get_itenerary', [PaketController::class, 'getItenerary'])->name('paket.getItenerary');
+Route::get('Paket/get_itenerary_hari/{encodedIDPaket}/{encodedIDTravel}/{HariKe}', [PaketController::class, 'getIteneraryHari'])->name('paket.getIteneraryHari');
+
 Route::get('auth/login', [AuthController::class, 'index'])->name('auth.login.page');
 Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
 Route::get('auth/lupapassword', [AuthController::class, 'lupaPassword'])->name('auth.lupa');
-Route::post('Auth/sendemail', [AuthController::class, 'sendEmail']);
+Route::get('auth/resetpassword', [AuthController::class, 'resetPassword'])->name('auth.reset');
+Route::post('auth/updatepassword', [AuthController::class, 'updatePassword']);
+Route::post('auth/sendemail', [AuthController::class, 'sendEmail']);
 
-Route::get('Auth/logout', [AuthController::class, 'logout'])
-    ->name('auth.logout')
-    ->middleware('custom');
+
+
+Route::get('auth/logout', [AuthController::class, 'logout'])
+    ->middleware(['custom'])
+    ->name('auth.logout');
 
 Route::middleware(['custom'])->prefix('admin')->group(function () {
+
     Route::get('dashboard', [DashboardController::class, 'index']);
     Route::get('dashboard', [DashboardController::class, 'index']);
     Route::get('dashboard/grafikPerjalananBulanan', [DashboardController::class, 'grafikPerjalananBulanan'])->name('admin.dashboard.grafikPerjalananBulanan');
@@ -111,6 +124,16 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::get('kota/hapus', [KotaController::class, 'hapus'])->name('admin.kota.hapus');
     Route::post('kota/get', [KotaController::class, 'get'])->name('admin.kota.get');
 
+    // maskapai magement route
+
+    Route::get('maskapai', [MaskapaiController::class, 'index'])->name('admin.maskapai.index');
+    Route::get('maskapai/tambah', [MaskapaiController::class, 'tambah'])->name('admin.maskapai.tambah');
+    Route::get('maskapai/edit', [MaskapaiController::class, 'edit'])->name('admin.maskapai.edit');
+    Route::post('maskapai/simpan', [MaskapaiController::class, 'simpan'])->name('admin.maskapai.simpan');
+    Route::get('maskapai/setaktif', [MaskapaiController::class, 'setaktif'])->name('admin.maskapai.setaktif');
+    Route::get('maskapai/hapus', [MaskapaiController::class, 'hapus'])->name('admin.maskapai.hapus');
+    Route::post('maskapai/get', [MaskapaiController::class, 'get'])->name('admin.maskapai.get');
+
     // Kategori Lokasi (Katlokasi) management routes
     Route::get('katlokasi', [KatlokasiController::class, 'index'])->name('admin.katlokasi.index');
     Route::post('Katlokasi/get', [KatlokasiController::class, 'get'])->name('admin.katlokasi.get');
@@ -122,7 +145,7 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
 
     // Kategori artikel (Katartikel) management routes
     Route::get('katarticle', [KatarticleController::class, 'index'])->name('admin.katarticle.index');
-    Route::get('Katarticle/get', [KatarticleController::class, 'get'])->name('admin.katarticle.get');
+    Route::post('Katarticle/get', [KatarticleController::class, 'get'])->name('admin.katarticle.get');
     Route::get('Katarticle/tambah', [KatarticleController::class, 'tambah'])->name('admin.katarticle.tambah');
     Route::get('Katarticle/edit', [KatarticleController::class, 'edit'])->name('admin.katarticle.edit');
     Route::post('Katarticle/simpan', [KatarticleController::class, 'simpan'])->name('admin.katarticle.simpan');
@@ -202,25 +225,25 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::post('tagihan/biayaaplikasi/get', [BiayaAplikasiController::class, 'get'])->name('admin.tagihan.biayaaplikasi.get');
 
     // Paket management routes
-    Route::get('Paket', [PaketController::class, 'index'])->name('admin.paket.index');
-    Route::get('Paket/tambah', [PaketController::class, 'tambah'])->name('admin.paket.tambah');
-    Route::get('Paket/edit', [PaketController::class, 'edit'])->name('admin.paket.edit');
-    Route::post('Paket/simpan', [PaketController::class, 'simpan'])->name('admin.paket.simpan');
-    Route::get('Paket/setaktif', [PaketController::class, 'setAktif'])->name('admin.paket.setaktif');
-    Route::get('Paket/hapus', [PaketController::class, 'hapus'])->name('admin.paket.hapus');
-    Route::get('Paket/leader', [PaketController::class, 'leader'])->name('admin.paket.leader');
-    Route::get('Paket/find', [PaketController::class, 'find'])->name('admin.paket.find');
-    Route::get('Paket/hapusSyarat', [PaketController::class, 'hapusSyarat'])->name('admin.paket.hapusSyarat');
-    Route::post('Paket/get', [PaketController::class, 'get'])->name('admin.paket.get');
+    Route::get('Paket', [AdminPaketController::class, 'index'])->name('admin.paket.index');
+    Route::get('Paket/tambah', [AdminPaketController::class, 'tambah'])->name('admin.paket.tambah');
+    Route::get('Paket/edit', [AdminPaketController::class, 'edit'])->name('admin.paket.edit');
+    Route::post('Paket/simpan', [AdminPaketController::class, 'simpan'])->name('admin.paket.simpan');
+    Route::get('Paket/setaktif', [AdminPaketController::class, 'setAktif'])->name('admin.paket.setaktif');
+    Route::get('Paket/hapus', [AdminPaketController::class, 'hapus'])->name('admin.paket.hapus');
+    Route::get('Paket/leader', [AdminPaketController::class, 'leader'])->name('admin.paket.leader');
+    Route::get('Paket/find', [AdminPaketController::class, 'find'])->name('admin.paket.find');
+    Route::get('Paket/hapusSyarat', [AdminPaketController::class, 'hapusSyarat'])->name('admin.paket.hapusSyarat');
+    Route::post('Paket/get', [AdminPaketController::class, 'get'])->name('admin.paket.get');
 
     // Paket itenerary routes
-    Route::get('Paket/itenerary', [PaketController::class, 'itenerary'])->name('admin.paket.itenerary');
-    Route::post('Paket/get_itenerary', [PaketController::class, 'getItenerary'])->name('admin.paket.getItenerary');
-    Route::get('Paket/tambah_itenerary', [PaketController::class, 'tambahItenerary'])->name('paket.tambah_itenerary');
-    Route::get('Paket/edit_itenerary', [PaketController::class, 'editItenerary'])->name('admin.paket.edit_itenerary');
-    Route::post('Paket/simpan_itenerary/{encodedIDPaket}/{encodedIDTravel}', [PaketController::class, 'simpanItenerary'])->name('admin.paket.simpanItenerary');
-    Route::post('Paket/hapus_itenerary', [PaketController::class, 'hapusItenerary'])->name('admin.paket.hapusItenerary');
-    Route::get('Paket/get_itenerary_hari/{encodedIDPaket}/{encodedIDTravel}/{HariKe}', [PaketController::class, 'getIteneraryHari'])->name('admin.paket.getIteneraryHari');
+    Route::get('Paket/itenerary', [AdminPaketController::class, 'itenerary'])->name('admin.paket.itenerary');
+    Route::post('Paket/get_itenerary', [AdminPaketController::class, 'getItenerary'])->name('admin.paket.getItenerary');
+    Route::get('Paket/tambah_itenerary', [AdminPaketController::class, 'tambahItenerary'])->name('paket.tambah_itenerary');
+    Route::get('Paket/edit_itenerary', [AdminPaketController::class, 'editItenerary'])->name('admin.paket.edit_itenerary');
+    Route::post('Paket/simpan_itenerary/{encodedIDPaket}/{encodedIDTravel}', [AdminPaketController::class, 'simpanItenerary'])->name('admin.paket.simpanItenerary');
+    Route::post('Paket/hapus_itenerary', [AdminPaketController::class, 'hapusItenerary'])->name('admin.paket.hapusItenerary');
+    Route::get('Paket/get_itenerary_hari/{encodedIDPaket}/{encodedIDTravel}/{HariKe}', [AdminPaketController::class, 'getIteneraryHari'])->name('admin.paket.getIteneraryHari');
 
     // Tagihan - Pembayaran (generate virtual account)
     Route::get('tagihan/Pembayaran', [PembayaranController::class, 'index'])->name('admin.tagihan.pembayaran.index');

@@ -94,7 +94,7 @@ class TerimabayarController extends Controller
             'paket' => $paket,
             'cabang' => $cabang,
             'LevelID' => Auth::user()->LevelID ?? null,
-            'bank' => config('bank'),
+            'bank' => config('constants.BANK'),
         ]);
     }
 

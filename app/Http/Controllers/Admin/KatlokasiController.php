@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
 use App\Models\MstKategoriKonten;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 
 class KatlokasiController extends Controller
 {
