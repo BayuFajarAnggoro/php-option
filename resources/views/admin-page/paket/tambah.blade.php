@@ -770,7 +770,7 @@
                     success: function(res) {
 
                         if (res.status) {
-                            // window.location.href = res.redirect
+                            window.location.href = res.redirect
                             toast('success', res.message)
                         } else {
                             toast('error', res.message)
