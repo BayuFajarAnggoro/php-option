@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SistemSetting;
+use App\Traits\DatatablesResponse;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
+    use DatatablesResponse;
+
     protected SistemSetting $sistemsetting;
 
     public function __construct(SistemSetting $sistemsetting)
@@ -26,21 +29,12 @@ class SettingController extends Controller
     {
         $list = $this->sistemsetting->getDatatables($request);
 
-        $data = [];
-        $no = (int) $request->start;
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->draw,
-            'recordsTotal' => $this->sistemsetting->countAll(),
-            'recordsFiltered' => $this->sistemsetting->countFiltered($request),
-            'data' => $data
-        ], 200, [], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->sistemsetting->countAll(),
+            $this->sistemsetting->countFiltered($request)
+        );
     }
 
     public function simpan(Request $request)

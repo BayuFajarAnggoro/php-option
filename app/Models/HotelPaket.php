@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Traits\HasDatatableParams;
+use App\Traits\HasSequentialId;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class HotelPaket extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasSequentialId;
 
     protected $table = 'hotelpaket';
     // protected $primaryKey = 'IDHotel';
@@ -32,19 +33,13 @@ class HotelPaket extends Model
     protected $whereConditions = [];
     protected $tglHariIni;
 
-    public function generateID()
+     public function generateID()
     {
-        $lastID = $this->max('IDHotel');
-
-        if (!$lastID) {
-            return 'HTL-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newLastDigit = str_pad((int)$lastDigit + 1, 7, '0', STR_PAD_LEFT);
-        $newID = substr_replace($lastID, $newLastDigit, -7);
-
-        return $newID;
+        return $this->generateSequentialId([
+            'column' => 'IDHotel',
+            'prefix' => 'HTL-',
+            'pad'    => 7,
+        ]);
     }
 
     public function findByPaket($IDTravel, $IDPaket)

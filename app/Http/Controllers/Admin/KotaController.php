@@ -6,12 +6,15 @@ use App\Models\MstKota;
 use App\Models\ServerLog;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 
 class KotaController extends Controller
 {
+    use DatatablesResponse;
 
     public function __construct(
-
+        protected MstKota $MstKota,
+        protected ServerLog $ServerLog
     ) {}
 
     public function index()
@@ -32,7 +35,7 @@ class KotaController extends Controller
     {
         $IDKota = base64_decode($request->id);
 
-        $dataKota = MstKota::where('IDKota', $IDKota)->first();
+        $dataKota = $this->MstKota->where('IDKota', $IDKota)->first();
 
         return view('admin-page.kota.tambah', [
             'menu' => 'Data Kota',
@@ -51,9 +54,9 @@ class KotaController extends Controller
 
         if ($IDKota) {
 
-            MstKota::where('IDKota', $IDKota)->update($kotaData);
+            $this->MstKota->where('IDKota', $IDKota)->update($kotaData);
 
-            (new ServerLog)->insertLog($IDKota, 'Edit', 'Data Kota');
+            $this->ServerLog->insertLog($IDKota, 'Edit', 'Data Kota');
 
             return response()->json([
                 'status'   => true,
@@ -62,13 +65,13 @@ class KotaController extends Controller
             ]);
         }
 
-        $newID = MstKota::generateIDKota();
+        $newID = $this->MstKota->generateID();
         $kotaData['IDKota'] = $newID;
 
-        $result = MstKota::create($kotaData);
+        $result = $this->MstKota->create($kotaData);
 
         if ($result) {
-            (new ServerLog)->insertLog($newID, 'Tambah', 'Data Kota');
+            $this->ServerLog->insertLog($newID, 'Tambah', 'Data Kota');
 
             return response()->json([
                 'status'   => true,
@@ -89,11 +92,11 @@ class KotaController extends Controller
         $id      = $request->id;
 
         if ($isAktif == 1) {
-            MstKota::where('IDKota', $id)->update([
+            $this->MstKota->where('IDKota', $id)->update([
                 'IsAktif' => 0
             ]);
 
-            (new ServerLog)->insertLog($id, 'Nonaktifkan', 'Data Kota');
+            $this->ServerLog->insertLog($id, 'Nonaktifkan', 'Data Kota');
 
             return response()->json([
                 'status'  => true,
@@ -101,11 +104,11 @@ class KotaController extends Controller
             ]);
         }
 
-        MstKota::where('IDKota', $id)->update([
+        $this->MstKota->where('IDKota', $id)->update([
             'IsAktif' => 1
         ]);
 
-        (new ServerLog)->insertLog($id, 'Aktifkan', 'Data Kota');
+        $this->ServerLog->insertLog($id, 'Aktifkan', 'Data Kota');
 
         return response()->json([
             'status'  => true,
@@ -118,7 +121,7 @@ class KotaController extends Controller
         try {
             $id = $request->id;
 
-            $kota = MstKota::where('IDKota', $id)->first();
+            $kota = $this->MstKota->where('IDKota', $id)->first();
 
             if (!$kota) {
                 return response()->json([
@@ -127,9 +130,9 @@ class KotaController extends Controller
                 ]);
             }
 
-            MstKota::where('IDKota', $id)->delete();
+            $this->MstKota->where('IDKota', $id)->delete();
 
-            (new ServerLog)->insertLog($id, 'Hapus', 'Data Kota');
+            $this->ServerLog->insertLog($id, 'Hapus', 'Data Kota');
 
             return response()->json([
                 'status'  => true,
@@ -145,24 +148,13 @@ class KotaController extends Controller
 
     public function get(Request $request)
     {
-        $start = $request->start ?? 0;
+        $list = $this->MstKota->getDatatables($request);
 
-        $list = MstKota::getDatatables($request);
-
-        $data = [];
-        $no   = $start;
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw"            => intval($request->draw),
-            "recordsTotal"    => MstKota::countAllDatatables(),
-            "recordsFiltered" => MstKota::countFiltered($request),
-            "data"            => $data,
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstKota->countAllDatatables(),
+            $this->MstKota->countFiltered($request)
+        );
     }
 }

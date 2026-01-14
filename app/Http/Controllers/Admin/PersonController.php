@@ -12,21 +12,23 @@ use App\Models\Agentravel;
 use App\Models\Jamaahpaket;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
+use App\Traits\DatatablesResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Kreait\Firebase\Factory as Factory;
 
 class PersonController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
     protected $IDTravel;
-    protected $jamaah;
+    protected $MstPerson;
     protected $serverLog;
 
-    public function __construct(ServerLog $serverLog)
+    public function __construct(ServerLog $serverLog, MstPerson $MstPerson)
     {
         $this->IDTravel = Auth::user()->IDTravel ?? null;
-        $this->jamaah = new MstPerson();
+        $this->MstPerson = $MstPerson;
         $this->serverLog = $serverLog;
     }
 
@@ -86,7 +88,7 @@ class PersonController extends Controller
         $id = base64_decode($request->id);
         $pkt = base64_decode($request->pkt);
 
-        $jamaah = MstPerson::findJoinJamaahpaket([
+        $jamaah = $this->MstPerson->findJoinJamaahpaket([
             'mstperson.IDPerson' => $id,
             'jamaahpaket.IDPaket' => $pkt
         ]);
@@ -171,10 +173,10 @@ class PersonController extends Controller
             $jamaah['LastModified'] = now();
 
             if ($request->Password) {
-                $jamaah['Password'] = md5($request->Password);
+                $jamaah['Password'] = Hash::make($request->Password);
             }
 
-            MstPerson::where('IDPerson', $IDPerson)->update($jamaah);
+            $this->MstPerson->where('IDPerson', $IDPerson)->update($jamaah);
             $this->serverLog->insertLog($IDPerson, 'Edit', 'Jamaah');
 
             return response()->json([
@@ -184,14 +186,14 @@ class PersonController extends Controller
             ]);
         }
 
-        if ($request->Email && MstPerson::where('Email', $request->Email)->exists()) {
+        if ($request->Email && $this->MstPerson->where('Email', $request->Email)->exists()) {
             return response()->json([
                 'status' => false,
                 'message' => 'Email sudah digunakan'
             ]);
         }
 
-        if (MstPerson::where('NoHP', $request->NoHP)->exists()) {
+        if ($this->MstPerson->where('NoHP', $request->NoHP)->exists()) {
             return response()->json([
                 'status' => false,
                 'message' => 'No HP sudah digunakan'
@@ -216,14 +218,14 @@ class PersonController extends Controller
             $jamaah['FotoProfil'] = $upload;
         }
 
-        $jamaah['IDPerson'] = MstPerson::generateIDPerson();
+        $jamaah['IDPerson'] = $this->MstPerson->generateID();
         $jamaah['IsAktif'] = 1;
         $jamaah['IsVerified'] = 1;
         $jamaah['Tgl_Register'] = now();
         $jamaah['StatusPerson'] = 'Jamaah';
-        $jamaah['Password'] = md5($request->Password);
+        $jamaah['Password'] = Hash::make($request->Password);
 
-        MstPerson::create($jamaah);
+        $this->MstPerson->create($jamaah);
         $this->serverLog->insertLog($jamaah['IDPerson'], 'Tambah', 'Jamaah');
 
         return response()->json([
@@ -238,7 +240,7 @@ class PersonController extends Controller
         $isAktif = $request->isaktif;
         $id = $request->id;
 
-        MstPerson::where('IDPerson', $id)->update([
+        $this->MstPerson->where('IDPerson', $id)->update([
             'IsAktif' => $isAktif == 1 ? 0 : 1
         ]);
         $this->serverLog->insertLog(
@@ -289,20 +291,14 @@ class PersonController extends Controller
             $where['msttravel.IDTravel'] = $IDTravel;
         }
 
-        $data = $this->jamaah->getDatatables($where);
+        $data = $this->MstPerson->getDatatables($where);
 
-        $no = $request->start + 1;
-
-        foreach ($data as $row) {
-            $row->No = $no++;
-        }
-
-        return response()->json([
-            'draw' => $request->draw,
-            'recordsTotal' => $this->jamaah->countAll($where),
-            'recordsFiltered' => $this->jamaah->countFiltered($where),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $data,
+            $this->MstPerson->countAll($where),
+            $this->MstPerson->countFiltered($where)
+        );
     }
 
     public function forceLogout(Request $request)

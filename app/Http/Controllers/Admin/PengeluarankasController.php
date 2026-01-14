@@ -40,7 +40,7 @@ class PengeluarankasController extends Controller
 
         $transaksi = [
             'IDTravel' => $this->IDTravel,
-            'NoTransaksi' => $this->TrKasTravel->generateID(),
+            'NoTransaksi' => $this->TrKasTravel->generateIDTrx(),
             'TanggalTransaksi' => date('Y-m-d'),
             'JenisTransaksi' => 'BAYAR OPERASIONAL',
             'NamaPersonTransaksi' => Auth::user()->NamaLengkap ?? Auth::user()->UserName,

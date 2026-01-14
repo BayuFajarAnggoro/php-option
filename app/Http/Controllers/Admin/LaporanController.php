@@ -13,10 +13,13 @@ use App\Models\TrKasTravel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\Auth;
 
 class LaporanController extends Controller
 {
+    use DatatablesResponse;
+
     protected $IDTravel;
 
     public function __construct(
@@ -215,30 +218,25 @@ class LaporanController extends Controller
             $where[] = ['mstpaket.TglPulang', '<=', $TglPulang];
         }
 
-        $list = $this->MstPaket->getDatatablesMonitor($where);
+        $list = $this->MstPaket->getDatatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $row->JumlahJamaah = $this->MstPaket->getJumlahJamaahMonitor([
-                'IDPaket' => $row->IDPaket,
-                'IDTravel' => $row->IDTravel
-            ]);
-            $row->JumlahTracking =  $this->MstPaket->getJumlahJamaahMonitor([
-                'IDPaket' => $row->IDPaket,
-                'IDTravel' => $row->IDTravel,
-            ], true);
-            $data[] = $row;
-        }
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstPaket->countAllMonitor(),
+            $this->MstPaket->countFilteredMonitor($where),
+            function ($row) {
+                $row->JumlahJamaah = $this->MstPaket->getJumlahJamaahMonitor([
+                    'IDPaket'  => $row->IDPaket,
+                    'IDTravel' => $row->IDTravel,
+                ]);
 
-        return response()->json([
-            "draw" => $request->post('draw'),
-            "recordsTotal" => $this->MstPaket->countAllMonitor(),
-            "recordsFiltered" => $this->MstPaket->countFilteredMonitor($where),
-            "data" => $data,
-        ]);
+                $row->JumlahTracking = $this->MstPaket->getJumlahJamaahMonitor([
+                    'IDPaket'  => $row->IDPaket,
+                    'IDTravel' => $row->IDTravel,
+                ], true);
+            }
+        );
     }
 
     public function get_pembayaran(Request $request)
@@ -271,35 +269,20 @@ class LaporanController extends Controller
             $where[] = ['trkastravel.TanggalTransaksi', '<=', $TglAkhir];
         }
 
-
-        $f = $this->TrKasTravel->countFiltered($where);
         $list = $this->TrKasTravel->getDatatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $row->JumlahTracking = $this->MstPaket->getJumlahJamaahMonitor([
-                'NoTransaksi' => $row->NoTransaksi,
-                'IsPaid' => 1
-            ]);
-            $data[] = $row;
-        }
-
-        Log::error([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->TrKasTravel->countAll($where),
-            "recordsFiltered" => $f,
-            "data" => $data,
-        ]);
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->TrKasTravel->countAll($where),
-            "recordsFiltered" => $f,
-            "data" => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->TrKasTravel->countAll($where),
+            $this->TrKasTravel->countFiltered($where),
+            function ($row) {
+                $row->JumlahTracking = $this->MstPaket->getJumlahJamaahMonitor([
+                    'NoTransaksi' => $row->NoTransaksi,
+                    'IsPaid' => 1
+                ]);
+            }
+        );
     }
 
     public function get_pengeluarankas(Request $request)
@@ -330,23 +313,14 @@ class LaporanController extends Controller
             $where[] = ['trkastravel.IDCabang', '=', $IDCabang];
         }
 
-
         $list = $this->TrKasTravel->getDatatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->TrKasTravel->countAll($where),
-            "recordsFiltered" => $this->TrKasTravel->countFiltered($where),
-            "data" => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->TrKasTravel->countAll($where),
+            $this->TrKasTravel->countFiltered($where)
+        );
     }
 
     public function get_aruskas(Request $request)
@@ -375,25 +349,17 @@ class LaporanController extends Controller
 
 
         $list = $this->TrKasTravel->getDatatables($where);
-
-        // Hitung saldo
         $arrSaldoTransaksi = $this->get_saldo_transaksi($IDCabang);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $row->Saldo = $this->find_saldo($row->NoTransaksi, $arrSaldoTransaksi);
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $list->count(),
-            "recordsFiltered" => $list->count(),
-            "data" => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $list->count(),
+            $list->count(),
+            function ($row) use ($arrSaldoTransaksi) {
+                $row->Saldo = $this->find_saldo($row->NoTransaksi, $arrSaldoTransaksi);
+            }
+        );
     }
 
     private function get_saldo_transaksi($IDCabang)
@@ -429,12 +395,12 @@ class LaporanController extends Controller
 
     public function get_history_jamaah(Request $request)
     {
-        $IDProv = $request->post('prov');
-        $IDKab = $request->post('kab');
-        $IDCabang = $request->post('cb');
-        $IDAgen = $request->post('agen');
-        $IDPaket = $request->post('paket');
-        $IDTravel = $request->post('trv');
+        $IDProv = $request->query('prov');
+        $IDKab = $request->query('kab');
+        $IDCabang = $request->query('cb');
+        $IDAgen = $request->query('agen');
+        $IDPaket = $request->query('paket');
+        $IDTravel = $request->query('trv');
 
         $where = [
             ['mstperson.IsAktif', '=', 1],
@@ -466,23 +432,14 @@ class LaporanController extends Controller
             $where[] = ['jamaahpaket.IDPaket', '=', $IDPaket];
         }
 
-
         $list = $this->JamaahPaket->get_datatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->JamaahPaket->count_all($where),
-            "recordsFiltered" => $this->JamaahPaket->count_filtered($where),
-            "data" => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->JamaahPaket->count_all($where),
+            $this->JamaahPaket->count_filtered($where)
+        );
     }
 
     public function get_jamaah(Request $request)
@@ -495,20 +452,12 @@ class LaporanController extends Controller
 
         $list = $this->MstPerson->getDatatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->MstPerson->countAll($where),
-            "recordsFiltered" => $this->MstPerson->countFiltered($where),
-            "data" => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstPerson->countAll(),
+            $this->MstPerson->countFiltered()
+        );
     }
 
     public function get_terimabayar(Request $request)
@@ -550,20 +499,12 @@ class LaporanController extends Controller
 
         $list = $this->JamaahPaket->get_datatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->JamaahPaket->count_all($where),
-            "recordsFiltered" => $this->JamaahPaket->count_filtered($where),
-            "data" => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->JamaahPaket->count_all(),
+            $this->JamaahPaket->count_filtered($where)
+        );
     }
 
     public function get_tagihan(Request $request)
@@ -606,30 +547,16 @@ class LaporanController extends Controller
 
         $list = $this->JamaahPaket->get_datatables($where);
 
-
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        Log::error([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->JamaahPaket->count_all($where),
-            "recordsFiltered" => $this->JamaahPaket->count_filtered($where),
-            "data" => $data,
-            "total" => $this->JamaahPaket->totalTagihan($where)
-        ]);
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->JamaahPaket->count_all($where),
-            "recordsFiltered" => $this->JamaahPaket->count_filtered($where),
-            "data" => $data,
-            "total" => $this->JamaahPaket->totalTagihan($where)
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->JamaahPaket->count_all($where),
+            $this->JamaahPaket->count_filtered($where),
+            null,
+            [
+                "total" => $this->JamaahPaket->totalTagihan($where)
+            ]
+        );
     }
     public function get_dokumen(Request $request)
     {
@@ -665,33 +592,25 @@ class LaporanController extends Controller
             $where[] = ['jamaahpaket.IDPaket', '=', $IDPaket];
         }
 
-
         $list = $this->JamaahPaket->get_datatables($where);
 
-        $data = [];
-        $no = $request->post('start', 0);
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $row->JmlSyarat = $this->SyaratPaket->totalUploadMonitor([
-                ['IDTravel', $row->IDTravel],
-                ['IDPaket' , $row->IDPaket]
-            ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->JamaahPaket->count_all(),
+            $this->JamaahPaket->count_filtered($where),
+            function ($row) {
+                $row->JmlSyarat = $this->SyaratPaket->totalUploadMonitor([
+                    ['IDTravel', $row->IDTravel],
+                    ['IDPaket', $row->IDPaket]
+                ]);
 
-            $row->JmlUpload = $this->SyaratPaket->totalUploadMonitor([
-                ['IDTravel', $row->IDTravel],
-                ['IDPaket' , $row->IDPaket],
-                ['IDPerson', $row->IDPerson]
-            ]);
-
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->post('draw', 1),
-            "recordsTotal" => $this->JamaahPaket->count_all($where),
-            "recordsFiltered" => $this->JamaahPaket->count_filtered($where),
-            "data" => $data,
-        ]);
+                $row->JmlUpload = $this->SyaratPaket->totalUploadMonitor([
+                    ['IDTravel', $row->IDTravel],
+                    ['IDPaket', $row->IDPaket],
+                    ['IDPerson', $row->IDPerson]
+                ]);
+            }
+        );
     }
 }

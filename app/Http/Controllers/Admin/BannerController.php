@@ -6,12 +6,13 @@ use App\Models\MstBanner;
 use App\Models\ServerLog;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
+use App\Traits\DatatablesResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
 
 class BannerController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
     protected $banner;
     protected $serverlog;
@@ -213,17 +214,11 @@ class BannerController extends Controller
             ->limit($request->length)
             ->get();
 
-        $no = $request->start;
-        foreach ($data as $row) {
-            $no++;
-            $row->No = $no;
-        }
-
-        return response()->json([
-            'draw' => intval($request->draw),
-            'recordsTotal' => $recordsTotal,
-            'recordsFiltered' => $recordsFiltered,
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $data,
+            $recordsFiltered,
+            $recordsTotal
+        );
     }
 }

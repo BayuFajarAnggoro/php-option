@@ -8,11 +8,14 @@ use App\Models\MstKonten;
 use App\Models\ServerLog;
 use App\Models\Pengumuman;
 use Illuminate\Http\Request;
+use App\Traits\DatatablesResponse;
 use App\Http\Controllers\Controller;
 use App\Services\Firebase\FirebaseNotificationService;
 
 class BroadcastController extends Controller
 {
+    use DatatablesResponse;
+
     protected $banner;
     protected $konten;
     protected $pengumuman;
@@ -132,21 +135,12 @@ class BroadcastController extends Controller
 
         $list = $this->pengumuman->get_datatables($where);
 
-        $data = [];
-        $no = $request->post('start');
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw'            => $request->post('draw'),
-            'recordsTotal'    => $this->pengumuman->count_all($where),
-            'recordsFiltered' => $this->pengumuman->count_filtered($where),
-            'data'            => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->pengumuman->count_all($where),
+            $this->pengumuman->count_filtered($where)
+        );
     }
 
 

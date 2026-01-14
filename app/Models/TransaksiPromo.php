@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class TransaksiPromo extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'transaksipromo';
     protected $primaryKey = 'IDTransaksi';
@@ -48,30 +50,15 @@ class TransaksiPromo extends Model
             ->get();
     }
 
-    /**
-     * Generate IDTransaksi
-     */
-    public static function generateID()
+    public function generateID()
     {
-        $lastRow = DB::table('transaksipromo')
-            ->selectRaw('MAX(IDTransaksi) AS IDTransaksi')
-            ->first();
-
-        $lastID = $lastRow->IDTransaksi ?? null;
-
-        if (!$lastID) {
-            return 'TRP-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newLastDigit = str_pad(((int)$lastDigit) + 1, 7, '0', STR_PAD_LEFT);
-
-        return substr_replace($lastID, $newLastDigit, -7);
+        return $this->generateSequentialId([
+            'column' => 'IDTransaksi',
+            'prefix' => 'TRP-',
+            'pad'    => 7,
+        ]);
     }
 
-    /**
-     * Get promo detail
-     */
     public function getPromoDetail($IDTransaksi)
     {
         return DB::table($this->table)
@@ -79,17 +66,11 @@ class TransaksiPromo extends Model
             ->first();
     }
 
-    /**
-     * Create promo
-     */
     public function createPromo(array $data)
     {
         return DB::table($this->table)->insert($data);
     }
 
-    /**
-     * Update promo
-     */
     public function updatePromo($IDTransaksi, array $data)
     {
         return DB::table($this->table)
@@ -97,9 +78,7 @@ class TransaksiPromo extends Model
             ->update($data);
     }
 
-    /**
-     * Delete promo
-     */
+
     public function deletePromo($IDTransaksi)
     {
         return DB::table($this->table)
@@ -107,9 +86,6 @@ class TransaksiPromo extends Model
             ->delete();
     }
 
-    /**
-     * Datatables column configuration
-     */
     protected $columnOrder = [
         null,
         'transaksipromo.IDTransaksi',
@@ -129,9 +105,6 @@ class TransaksiPromo extends Model
 
     protected $order = ['transaksipromo.IDTransaksi' => 'desc'];
 
-    /**
-     * Get datatables query
-     */
     private function getDatatablesQuery($where = [])
     {
         $query = DB::table($this->table)
@@ -144,7 +117,6 @@ class TransaksiPromo extends Model
             ->join('msttravel', 'msttravel.IDTravel', '=', 'transaksipromo.IDTravel')
             ->where($where);
 
-        // Search
         if (!empty(request('search.value'))) {
             $search = request('search.value');
             $query->where(function ($q) use ($search) {
@@ -154,7 +126,6 @@ class TransaksiPromo extends Model
             });
         }
 
-        // Order
         if (request()->has('order')) {
             $orderColIndex = request('order.0.column');
             $orderDir = request('order.0.dir');
@@ -170,32 +141,11 @@ class TransaksiPromo extends Model
         return $query;
     }
 
-    /**
-     * Get datatables data
-     */
-    public function getDatatables($where = [])
-    {
-        $query = $this->getDatatablesQuery($where);
-
-        if (request('length') != -1) {
-            $query->offset(request('start'))
-                ->limit(request('length'));
-        }
-
-        return $query->get();
-    }
-
-    /**
-     * Count filtered records
-     */
     public function countFiltered($where = [])
     {
         return $this->getDatatablesQuery($where)->count();
     }
 
-    /**
-     * Count all records
-     */
     public function countAll($where = [])
     {
         return DB::table($this->table)

@@ -9,10 +9,13 @@ use App\Models\MstTravel;
 use App\Models\MstPaket;
 use App\Models\SistemSetting;
 use App\Models\ServerLog;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\Auth;
 
 class PromosiController extends Controller
 {
+    use DatatablesResponse;
+
     protected $HargaPromo;
     protected $Durasi;
 
@@ -219,20 +222,11 @@ class PromosiController extends Controller
 
         $list = $this->TransaksiPromo->getDatatables($where);
 
-        $data = [];
-        $no = $request->input('start', 0);
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->input('draw'),
-            'recordsTotal' => $this->TransaksiPromo->countAll($where),
-            'recordsFiltered' => $this->TransaksiPromo->countFiltered($where),
-            'data' => $data,
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->TransaksiPromo->countAll($where),
+            $this->TransaksiPromo->countFiltered($where)
+        );
     }
 }

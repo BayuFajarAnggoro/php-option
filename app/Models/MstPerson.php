@@ -6,16 +6,18 @@ use Carbon\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 // use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Hash;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Support\Facades\Log;
 
 class MstPerson extends Authenticatable
 {
-    use HasFactory, HasDatatableParams, HasApiTokens, Notifiable;
+    use HasFactory, HasDatatableParams, HasApiTokens, Notifiable, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstperson';
     protected $primaryKey = 'IDPerson';
@@ -156,19 +158,6 @@ class MstPerson extends Authenticatable
     }
 
 
-    public function getDatatables(array $where = [])
-    {
-        $query = $this->getDatatablesQuery($where);
-
-        if (request('length') && request('length') != -1) {
-            $query->offset(request('start'))
-                ->limit(request('length'));
-        }
-
-        return $query->get();
-    }
-
-
     public function countFiltered(array $where = [])
     {
         $request = request();
@@ -190,21 +179,21 @@ class MstPerson extends Authenticatable
         return DB::table('mstperson')->count();
     }
 
-    public static function generateIDPerson(): string
+    public function generateID()
     {
-        $year = Carbon::now('Asia/Jakarta')->format('Y');
+        $today  = now('Asia/Jakarta')->year;
+        $prefix = 'PRS-' . $today . '-';
 
-        $last = DB::table('mstperson')
-            ->select(DB::raw('RIGHT(IDPerson, 10) AS kode'))
-            ->where('IDPerson', 'like', "%$year%")
-            ->orderByRaw('CAST(RIGHT(IDPerson, 10) AS UNSIGNED) DESC')
-            ->limit(1)
-            ->first();
-
-        $nextNumber = $last ? ((int) $last->kode + 1) : 1;
-
-        return 'PRS-' . $year . '-' . str_pad($nextNumber, 10, '0', STR_PAD_LEFT);
+        return $this->generateSequentialId([
+            'column' => 'IDPerson',
+            'prefix' => $prefix,
+            'pad'    => 10,
+            'scope'  => function ($q) use ($prefix) {
+                $q->where('IDPerson', 'like', $prefix . '%');
+            }
+        ]);
     }
+
 
     public function findJoinJamaahPaket(array $where)
     {

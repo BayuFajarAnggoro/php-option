@@ -2,21 +2,24 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Models\MstPaket;
 
 use App\Models\MstTravel;
-use App\Models\MstPaket;
-use App\Models\SyaratPaket;
 use App\Models\HotelPaket;
 use App\Models\JamaahPaket;
+use App\Models\SyaratPaket;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Kreait\Firebase\Factory;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
+use Illuminate\Support\Facades\Auth;
 
 class MonitoringController extends Controller
 {
-    protected $IDTravel;
+    use DatatablesResponse;
 
+    protected $IDTravel;
     protected $monitoring;
     protected $travel;
     protected $paket;
@@ -128,29 +131,19 @@ class MonitoringController extends Controller
 
         $list = $this->jamaahpaket->get_datatables($where);
 
-        foreach ($list as $jamaah) {
-            $jamaah->Dokumen = $this->jamaahpaket->getDokumenSyarat(
-                $jamaah->IDTravel,
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->jamaahpaket->count_all(),
+            $this->jamaahpaket->count_filtered($where),
+            function($row) use($IDPaket){
+                $row->Dokumen = $this->jamaahpaket->getDokumenSyarat(
+                $row->IDTravel,
                 $IDPaket,
-                $jamaah->IDPerson
+                $row->IDPerson
             );
-        }
-
-        $data = [];
-        $no = $request->input('start', 0);
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->input('draw', 1),
-            "recordsTotal" => $this->jamaahpaket->count_all($where),
-            "recordsFiltered" => $this->jamaahpaket->count_filtered($where),
-            "data" => $data,
-        ]);
+            }
+        );
     }
 
     public function get(Request $request)
@@ -175,34 +168,25 @@ class MonitoringController extends Controller
             $where[] = ['mstpaket.IDTravel', '=', $IDTravel];
         }
 
-        $list = $this->monitoring->getDatatablesMonitor($where, $request->input('search.value', null), $request->input('order.0', null), $request->input('start', 0), $request->input('length', 10));
+        $list = $this->monitoring->getDatatables($where);
 
-        $data = [];
-        $no = $request->input('start', 0);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->monitoring->countAllMonitor(),
+            $this->monitoring->countFilteredMonitor($where),
+            function ($row) {
+                $row->JumlahJamaah = $this->monitoring->getJumlahJamaahMonitor([
+                    'IDPaket' => $row->IDPaket,
+                    'IDTravel' => $row->IDTravel
+                ]);
 
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-
-            $row->JumlahJamaah = $this->monitoring->getJumlahJamaahMonitor([
-                'IDPaket' => $row->IDPaket,
-                'IDTravel' => $row->IDTravel
-            ]);
-
-            $row->JumlahTracking = $this->monitoring->getJumlahJamaahMonitor([
-                'IDPaket' => $row->IDPaket,
-                'IDTravel' => $row->IDTravel,
-            ],true);
-
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw" => $request->input('draw', 1),
-            "recordsTotal" => $this->monitoring->countAllMonitor(),
-            "recordsFiltered" => $this->monitoring->countFilteredMonitor($where),
-            "data" => $data,
-        ]);
+                $row->JumlahTracking = $this->monitoring->getJumlahJamaahMonitor([
+                    'IDPaket' => $row->IDPaket,
+                    'IDTravel' => $row->IDTravel,
+                ], true);
+            }
+        );
     }
 
     public function getTracking($IDPaket)

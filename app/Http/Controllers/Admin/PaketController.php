@@ -16,12 +16,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Models\MstMaskapai;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
 class PaketController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
     public function __construct(
         protected ServerLog $ServerLog,
@@ -192,7 +193,7 @@ class PaketController extends Controller
                                 ]);
                         } else {
                             SyaratPaket::create([
-                                'NoUrutSyarat' => $this->SyaratPaket->generateIDMonitor(),
+                                'NoUrutSyarat' => $this->SyaratPaket->generateID(),
                                 'NamaSyarat'   => $value,
                                 'Keterangan'   => $data['Keterangan'][$i] ?? null,
                                 'IDPaket'      => $IDPaket,
@@ -281,7 +282,7 @@ class PaketController extends Controller
                 if ($request->has('NamaSyarat')) {
                     foreach ($data['NamaSyarat'] as $i => $value) {
                         SyaratPaket::create([
-                            'NoUrutSyarat' => $this->SyaratPaket->generateIDMonitor(),
+                            'NoUrutSyarat' => $this->SyaratPaket->generateID(),
                             'NamaSyarat'   => $value,
                             'Keterangan'   => $data['Keterangan'][$i] ?? null,
                             'IDPaket'      => $paket['IDPaket'],
@@ -463,22 +464,15 @@ class PaketController extends Controller
     {
         $list = $this->MstPaket->get_datatables();
 
-        $data = [];
-        $no   = $request->input('start');
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $row->Dokumen = $this->getSyaratPaket($row->IDPaket);
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->input('draw'),
-            'recordsTotal' => $this->MstPaket->count_all(),
-            'recordsFiltered' => $this->MstPaket->count_filtered(),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstPaket->count_all(),
+            $this->MstPaket->count_filtered(),
+            function ($row){
+                $row->Dokumen = $this->getSyaratPaket($row->IDPaket);
+            }
+        );
     }
 
     private function getSyaratPaket($IDPaket): string
@@ -509,21 +503,12 @@ class PaketController extends Controller
 
         $list = $this->MstItenerary->getDatatables($idpaket, $idtravel);
 
-        $data = [];
-        $no   = $request->input('start');
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->input('draw'),
-            'recordsTotal' => $this->MstItenerary->countAll($idpaket, $idtravel),
-            'recordsFiltered' => $this->MstItenerary->countFiltered($idpaket, $idtravel),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstItenerary->countAll($idpaket, $idtravel),
+            $this->MstItenerary->countFiltered($idpaket, $idtravel)
+        );
     }
 
     public function tambahItenerary(Request $request)

@@ -97,7 +97,7 @@ class TagihantravelController extends Controller
     {
         $data = $request->all();
         $NoInvoice = $this->TrKasTravel->generateNoInvoice();
-        $NoTransaksi = $this->TrKasTravel->generateID();
+        $NoTransaksi = $this->TrKasTravel->generateIDTrx();
         $total = str_replace(',', '', $data['Total'] ?? '0');
         $tarif = str_replace(',', '', $data['Tarif'] ?? '0');
 
@@ -150,7 +150,7 @@ class TagihantravelController extends Controller
     public function simpanPembayaranJamaah(Request $request)
     {
         $data = $request->all();
-        $NoTransaksi = $this->TrKasTravel->generateID();
+        $NoTransaksi = $this->TrKasTravel->generateIDTrx();
         $nominalpembayaran = intval(str_replace(',', '', $data['Nominal'] ?? 0));
 
         $jamaah_paket = JamaahPaket::where(['IDPerson' => $data['IDPerson'], 'IDPaket' => $data['IDPaket']])->first();

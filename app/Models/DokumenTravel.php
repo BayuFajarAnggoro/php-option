@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasSequentialId;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class DokumenTravel extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSequentialId;
 
     protected $table = 'dokumentravel';
     // protected $primaryKey = 'IDDokumen';
@@ -28,19 +29,12 @@ class DokumenTravel extends Model
         'VerifyDate'
     ];
 
-
-    public function generateID()
+     public function generateID()
     {
-        $lastID = DB::table($this->table)
-            ->max('IDDokumen');
-
-        if (!$lastID) {
-            return 'DOC-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newLastDigit = str_pad(((int) $lastDigit) + 1, 7, '0', STR_PAD_LEFT);
-
-        return substr_replace($lastID, $newLastDigit, -7);
+        return $this->generateSequentialId([
+            'column' => 'IDDokumen',
+            'prefix' => 'DOC-',
+            'pad'    => 7,
+        ]);
     }
 }

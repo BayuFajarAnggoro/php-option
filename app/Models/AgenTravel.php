@@ -5,11 +5,12 @@ namespace App\Models;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 
 class AgenTravel extends Model
 {
-    use HasDatatableParams;
+    use HasDatatableParams, HasDatatablesPagination;
 
     protected $table = 'agentravel';
     protected $primaryKey = null;
@@ -389,7 +390,7 @@ class AgenTravel extends Model
             ->first();
     }
 
-    private function _get_datatables_query()
+    private function getDatatablesQuery()
     {
         $query = DB::table('agentravel')
             ->select(
@@ -439,21 +440,9 @@ class AgenTravel extends Model
         return $query;
     }
 
-    public function get_datatables()
-    {
-        $query = $this->_get_datatables_query();
-
-        if ($_POST['length'] != -1) {
-            $query->limit($_POST['length'])
-                ->offset($_POST['start']);
-        }
-
-        return $query->get();
-    }
-
     public function count_filtered()
     {
-        return $this->_get_datatables_query()->count();
+        return $this->getDatatablesQuery()->count();
     }
 
     public function count_all()

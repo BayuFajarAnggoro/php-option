@@ -10,10 +10,13 @@ use App\Models\AgenTravel;
 use Illuminate\Http\Request;
 use App\Models\DokumenTravel;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\File;
 
 class TravelController extends Controller
 {
+    use DatatablesResponse;
+
     protected $travel;
     protected $dokumentravel;
     protected $lokasi;
@@ -309,22 +312,12 @@ class TravelController extends Controller
     public function get(Request $request)
     {
         $list = $this->travel->get_datatables($request);
-        $data = [];
-        $no = $request->input('start', 0);
 
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        $output = [
-            "draw" => $request->input('draw', 1),
-            "recordsTotal" => $this->travel->count_all(),
-            "recordsFiltered" => $this->travel->count_filtered($request),
-            "data" => $data,
-        ];
-
-        return response()->json($output);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->travel->count_all(),
+            $this->travel->count_filtered($request)
+        );
     }
 }

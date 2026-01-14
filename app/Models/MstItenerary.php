@@ -5,12 +5,13 @@ namespace App\Models;
 use Carbon\Carbon;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstItenerary extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams , HasDatatablesPagination;
 
     protected $table = 'mstitenerary';
     // protected $primaryKey = 'NoUrut';
@@ -221,7 +222,7 @@ class MstItenerary extends Model
         return $this;
     }
 
-    private function datatablesQuery($idpaket, $idtravel)
+    private function getDatatablesQuery($idpaket, $idtravel)
     {
         $query = DB::table('mstitenerary')
             ->select(
@@ -263,21 +264,9 @@ class MstItenerary extends Model
         return $query;
     }
 
-    public function getDatatables($idpaket, $idtravel)
-    {
-        $query = $this->datatablesQuery($idpaket, $idtravel);
-
-        if (request('length') != -1) {
-            $query->limit(request('length'))
-                ->offset(request('start'));
-        }
-
-        return $query->get();
-    }
-
     public function countFiltered($idpaket, $idtravel)
     {
-        return $this->datatablesQuery($idpaket, $idtravel)->count();
+        return $this->getDatatablesQuery($idpaket, $idtravel)->count();
     }
 
     public function countAll($idpaket, $idtravel)

@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasSequentialId;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class SyaratPaket extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSequentialId;
 
     protected $table = 'syaratpaket';
     protected $primaryKey = 'NoUrutSyarat';
@@ -35,23 +36,13 @@ class SyaratPaket extends Model
             ->count();
     }
 
-    public function generateIDMonitor()
+    public function generateID()
     {
-        $lastID = $this->max('NoUrutSyarat');
-
-        if (!$lastID) {
-            return 1;
-        }
-
-        return (int)$lastID + 1;
+        return $this->generateSequentialId([
+            'column' => 'NoUrutSyarat',
+        ], true);
     }
 
-    /**
-     * Get syarat paket by IDPaket
-     * 
-     * @param string $IDPaket
-     * @return \Illuminate\Support\Collection
-     */
     public function getByPaket($IDPaket)
     {
         return DB::table($this->table)

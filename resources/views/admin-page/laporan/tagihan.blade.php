@@ -235,7 +235,8 @@
                     targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                 }],
                 drawCallback: function() {
-                    let total = table.ajax.json().total
+                    let total = table.ajax.json().total.jml
+                    console.log(total);
                     if (total) {
                         $("#Total").text(`Rp ${format_nominal(total.toLocaleString())}`)
                     } else {
