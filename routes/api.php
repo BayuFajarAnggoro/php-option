@@ -150,3 +150,15 @@ Route::prefix('voucher')->group(function () {
     Route::post('create', [VoucherController::class, 'store']);
     Route::put('claim/{IDVoucher}', [VoucherController::class, 'claim']);
 });
+
+Route::prefix('meet')->group(function () {
+    Route::get('list', [MeetController::class, 'list']);
+    Route::get('detail', [MeetController::class, 'detail']);
+    Route::post('create', [MeetController::class, 'create']);
+    Route::put('update', [MeetController::class, 'update']);
+    Route::delete('delete', [MeetController::class, 'delete']);
+    Route::post('join', [MeetController::class, 'join']);
+    Route::post('leave', [MeetController::class, 'leave']);
+    Route::get('participants', [MeetController::class, 'participants']);
+    Route::get('check-leader-joined', [MeetController::class, 'checkLeaderJoined']);
+});
