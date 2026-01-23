@@ -596,6 +596,7 @@
 
             <div class="relative" x-data="{ currentSlide: 0, totalSlides: 3 }" x-init="setInterval(() => { currentSlide = (currentSlide + 1) % totalSlides }, 5000)">
                 <div class="min-h-80! md:min-h-72! lg:min-h-72! flex items-stretch relative">
+                    {{-- TEST --}}
                     <!-- Slide 1 -->
                     <div x-show="currentSlide === 0" x-transition:enter="transition ease-out duration-500"
                         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
