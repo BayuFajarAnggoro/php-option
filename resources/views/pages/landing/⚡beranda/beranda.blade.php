@@ -595,15 +595,14 @@
                 manfaat dari Haromain.</p>
 
             <div class="relative" x-data="{ currentSlide: 0, totalSlides: 3 }" x-init="setInterval(() => { currentSlide = (currentSlide + 1) % totalSlides }, 5000)">
-                <div class="min-h-80! md:min-h-72! lg:min-h-72! flex items-stretch relative">
-                    {{-- TEST --}}
+                <div class="min-h-80 md:min-h-72 lg:min-h-72 flex items-stretch relative">
                     <!-- Slide 1 -->
                     <div x-show="currentSlide === 0" x-transition:enter="transition ease-out duration-500"
                         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                         class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full absolute inset-0"
                         style="position: absolute;">
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "HAROMAIN membantu kami menjaga standar SOP pendampingan tanpa harus menambah beban tim.
                                 Semua proses pendampingan jamaah jadi lebih rapi."
                             </p>
@@ -618,7 +617,7 @@
                             </div>
                         </div>
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Sebelum berangkat, saya sering bingung harus mempersiapkan apa. Dengan HAROMAIN, semua
                                 terasa jelas dan tidak kelebihan Sebelum berangkat, saya sering bingung harus
                                 mempersiapkan apa. Dengan HAROMAIN, semua
@@ -637,7 +636,7 @@
                             </div>
                         </div>
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Yang kami sukai dari HAROMAIN adalah pendekatannya yang realistis. Aplikasi ini
                                 memahami
                                 kondisi di lapangan."
@@ -659,7 +658,7 @@
                         class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full absolute inset-0"
                         style="position: absolute;">
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Fitur tracking sangat membantu kami memantau kondisi jamaah, terutama yang lansia.
                                 Keluarga
                                 di rumah juga lebih tenang."
@@ -675,7 +674,7 @@
                             </div>
                         </div>
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Pendampingan yang terstruktur membuat perjalanan ibadah kami lebih khusyuk. Tidak ada
                                 kebingungan soal jadwal atau lokasi."
                             </p>
@@ -690,7 +689,7 @@
                             </div>
                         </div>
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Platform yang sangat membantu koordinasi antar tim. Komunikasi dengan jamaah jadi lebih
                                 efisien dan terdokumentasi."
                             </p>
@@ -711,7 +710,7 @@
                         class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full absolute inset-0"
                         style="position: absolute;">
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Sebagai keluarga jamaah, kami sangat terbantu bisa memantau perjalanan orang tua kami
                                 secara real-time. Sangat menenangkan."
                             </p>
@@ -726,7 +725,7 @@
                             </div>
                         </div>
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Manajemen persiapan yang rapi membuat kami lebih fokus pada kualitas layanan, bukan
                                 administrasi yang berulang-ulang."
                             </p>
@@ -741,7 +740,7 @@
                             </div>
                         </div>
                         <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
-                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7!">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
                                 "Alhamdulillah, perjalanan umroh kami berjalan lancar. HAROMAIN membantu kami tetap
                                 terhubung dengan rombongan sepanjang waktu."
                             </p>
