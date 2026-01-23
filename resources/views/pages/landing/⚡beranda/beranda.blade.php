@@ -588,176 +588,174 @@
     </section>
 
     <!-- Testimonials Section -->
-    <section class="py-16 md:py-24 bg-gray-50">
+    <section class="py-12 md:py-16 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4">
             <h2 class="text-2xl md:text-3xl font-bold text-center mb-4!">Apa Kata Mereka Tentang Kami</h2>
             <p class="text-center text-gray-600 mb-12! md:mb-16!">Pengalaman nyata pelanggan yang telah merasakan
                 manfaat dari Haromain.</p>
 
             <div class="relative" x-data="{ currentSlide: 0, totalSlides: 3 }" x-init="setInterval(() => { currentSlide = (currentSlide + 1) % totalSlides }, 5000)">
-
-                <!-- Slide 1 -->
-                <div x-show="currentSlide === 0" x-transition:enter="transition ease-out duration-500"
-                    x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-                    class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "HAROMAIN membantu kami menjaga standar SOP pendampingan tanpa harus menambah beban tim.
-                            Semua proses pendampingan jamaah jadi lebih rapi."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                A</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Ahmad Fauzi</p>
-                                <p class="text-sm text-gray-600">Travel Owner</p>
+                <div class="min-h-80 md:min-h-72 lg:min-h-72 flex items-stretch relative">
+                    <!-- Slide 1 -->
+                    <div x-show="currentSlide === 0" x-transition:enter="transition ease-out duration-500"
+                        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                        class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full absolute inset-0"
+                        style="position: absolute;">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "HAROMAIN membantu kami menjaga standar SOP pendampingan tanpa harus menambah beban tim.
+                                Semua proses pendampingan jamaah jadi lebih rapi."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    A</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Ahmad Fauzi</p>
+                                    <p class="text-sm text-gray-600">Travel Owner</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Sebelum berangkat, saya sering bingung harus mempersiapkan apa. Dengan HAROMAIN, semua
+                                terasa jelas dan tidak kelebihan Sebelum berangkat, saya sering bingung harus
+                                mempersiapkan apa. Dengan HAROMAIN, semua
+                                terasa jelas dan tidak kelebihan saya sering bingung harus
+                                mempersiapkan apa. Dengan HAROMAIN, semua
+                                terasa jelas dan tidak kelebihan."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    S</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Siti Aminah</p>
+                                    <p class="text-sm text-gray-600">Jamaah</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Yang kami sukai dari HAROMAIN adalah pendekatannya yang realistis. Aplikasi ini
+                                memahami
+                                kondisi di lapangan."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    H</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">H. Ridwan Maulana</p>
+                                    <p class="text-sm text-gray-600">Mutowif</p>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Sebelum berangkat, saya sering bingung harus mempersiapkan apa. Dengan HAROMAIN, semua
-                            terasa jelas dan tidak kelebihan."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                S</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Siti Aminah</p>
-                                <p class="text-sm text-gray-600">Jamaah</p>
+                    <!-- Slide 2 -->
+                    <div x-show="currentSlide === 1" x-transition:enter="transition ease-out duration-500"
+                        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                        class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full absolute inset-0"
+                        style="position: absolute;">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Fitur tracking sangat membantu kami memantau kondisi jamaah, terutama yang lansia.
+                                Keluarga
+                                di rumah juga lebih tenang."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    B</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Budi Santoso</p>
+                                    <p class="text-sm text-gray-600">Tour Leader</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Pendampingan yang terstruktur membuat perjalanan ibadah kami lebih khusyuk. Tidak ada
+                                kebingungan soal jadwal atau lokasi."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    F</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Fatimah Zahra</p>
+                                    <p class="text-sm text-gray-600">Jamaah</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Platform yang sangat membantu koordinasi antar tim. Komunikasi dengan jamaah jadi lebih
+                                efisien dan terdokumentasi."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    D</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Dedi Kurniawan</p>
+                                    <p class="text-sm text-gray-600">Travel Manager</p>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Yang kami sukai dari HAROMAIN adalah pendekatannya yang realistis. Aplikasi ini memahami
-                            kondisi di lapangan."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                H</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">H. Ridwan Maulana</p>
-                                <p class="text-sm text-gray-600">Mutowif</p>
+                    <!-- Slide 3 -->
+                    <div x-show="currentSlide === 2" x-transition:enter="transition ease-out duration-500"
+                        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                        class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full absolute inset-0"
+                        style="position: absolute;">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Sebagai keluarga jamaah, kami sangat terbantu bisa memantau perjalanan orang tua kami
+                                secara real-time. Sangat menenangkan."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    R</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Rina Kusuma</p>
+                                    <p class="text-sm text-gray-600">Keluarga Jamaah</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Manajemen persiapan yang rapi membuat kami lebih fokus pada kualitas layanan, bukan
+                                administrasi yang berulang-ulang."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    I</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Irfan Hakim</p>
+                                    <p class="text-sm text-gray-600">Travel Director</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-full">
+                            <p class="text-gray-700 leading-relaxed mb-6 italic flex-1 line-clamp-7">
+                                "Alhamdulillah, perjalanan umroh kami berjalan lancar. HAROMAIN membantu kami tetap
+                                terhubung dengan rombongan sepanjang waktu."
+                            </p>
+                            <div class="flex items-center">
+                                <div
+                                    class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                    M</div>
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Muhammad Ali</p>
+                                    <p class="text-sm text-gray-600">Jamaah</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Slide 2 -->
-                <div x-show="currentSlide === 1" x-transition:enter="transition ease-out duration-500"
-                    x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-                    class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Fitur tracking sangat membantu kami memantau kondisi jamaah, terutama yang lansia. Keluarga
-                            di rumah juga lebih tenang."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                B</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Budi Santoso</p>
-                                <p class="text-sm text-gray-600">Tour Leader</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Pendampingan yang terstruktur membuat perjalanan ibadah kami lebih khusyuk. Tidak ada
-                            kebingungan soal jadwal atau lokasi."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                F</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Fatimah Zahra</p>
-                                <p class="text-sm text-gray-600">Jamaah</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Platform yang sangat membantu koordinasi antar tim. Komunikasi dengan jamaah jadi lebih
-                            efisien dan terdokumentasi."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                D</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Dedi Kurniawan</p>
-                                <p class="text-sm text-gray-600">Travel Manager</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Slide 3 -->
-                <div x-show="currentSlide === 2" x-transition:enter="transition ease-out duration-500"
-                    x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-                    class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Sebagai keluarga jamaah, kami sangat terbantu bisa memantau perjalanan orang tua kami
-                            secara real-time. Sangat menenangkan."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                R</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Rina Kusuma</p>
-                                <p class="text-sm text-gray-600">Keluarga Jamaah</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Manajemen persiapan yang rapi membuat kami lebih fokus pada kualitas layanan, bukan
-                            administrasi yang berulang-ulang."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                I</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Irfan Hakim</p>
-                                <p class="text-sm text-gray-600">Travel Director</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl shadow-lg">
-                        <p class="text-gray-700 leading-relaxed mb-6 italic">
-                            "Alhamdulillah, perjalanan umroh kami berjalan lancar. HAROMAIN membantu kami tetap
-                            terhubung dengan rombongan sepanjang waktu."
-                        </p>
-                        <div class="flex items-center">
-                            <div
-                                class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                                M</div>
-                            <div class="ml-4">
-                                <p class="font-bold text-gray-900">Muhammad Ali</p>
-                                <p class="text-sm text-gray-600">Jamaah</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Navigation -->
                 <div class="flex justify-center items-center space-x-4 mt-8">
                     <button @click="currentSlide = currentSlide > 0 ? currentSlide - 1 : totalSlides - 1"
@@ -767,14 +765,12 @@
                                 d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
-
                     <div class="flex space-x-2">
                         <template x-for="i in totalSlides" :key="i">
                             <button @click="currentSlide = i - 1" class="w-2.5 h-2.5 rounded-full transition-all"
                                 :class="currentSlide === i - 1 ? 'bg-amber-500! w-8' : 'bg-gray-300'"></button>
                         </template>
                     </div>
-
                     <button @click="currentSlide = currentSlide < totalSlides - 1 ? currentSlide + 1 : 0"
                         class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center hover:bg-gray-50 transition">
                         <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
