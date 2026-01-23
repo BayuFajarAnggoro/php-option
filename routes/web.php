@@ -38,13 +38,20 @@ use App\Http\Controllers\Admin\Tagihan\TagihantravelController;
 // Route::get('/', function () {
 //     return view('welcome');
 // });
-Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Public Paket Routes
-Route::get('Paket', [PaketController::class, 'index'])->name('paket.index');
-Route::get('Paket/detail', [PaketController::class, 'detail'])->name('paket.detail');
-Route::get('Paket/get_itenerary', [PaketController::class, 'getItenerary'])->name('paket.getItenerary');
-Route::get('Paket/get_itenerary_hari/{encodedIDPaket}/{encodedIDTravel}/{HariKe}', [PaketController::class, 'getIteneraryHari'])->name('paket.getIteneraryHari');
+// // VERSI LAMA
+// Route::get('/', [HomeController::class, 'index'])->name('home');
+// // Public Paket Routes
+// Route::get('Paket', [PaketController::class, 'index'])->name('paket.index');
+// Route::get('Paket/detail', [PaketController::class, 'detail'])->name('paket.detail');
+// Route::get('Paket/get_itenerary', [PaketController::class, 'getItenerary'])->name('paket.getItenerary');
+// Route::get('Paket/get_itenerary_hari/{encodedIDPaket}/{encodedIDTravel}/{HariKe}', [PaketController::class, 'getIteneraryHari'])->name('paket.getIteneraryHari');
+
+
+// VERSI LANDING BARU
+Route::livewire('/', 'pages::landing.beranda')->name('home');
+
+
 
 Route::get('auth/login', [AuthController::class, 'index'])->name('auth.login.page');
 Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
