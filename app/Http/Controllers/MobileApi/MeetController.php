@@ -303,6 +303,105 @@ class MeetController extends BaseApiController
      * POST /api/meet/join
      * Jamaah join meet
      */
+    // public function join(Request $request): JsonResponse
+    // {
+    //     $validator = Validator::make($request->all(), [
+    //         'IDVoiceMeet' => 'required|string',
+    //         'IDPerson' => 'required|string',
+    //     ]);
+
+    //     if ($validator->fails()) {
+    //         return $this->validationError($validator->errors()->first());
+    //     }
+
+    //     $IDVoiceMeet = $request->input('IDVoiceMeet');
+    //     $IDPerson = $request->input('IDPerson');
+
+    //     try {
+    //         // Cek apakah meet exists
+    //         $meet = SesiVoiceMeet::where('IDVoiceMeet', $IDVoiceMeet)->first();
+
+    //         if (!$meet) {
+    //             return $this->notFound('Jadwal meet tidak ditemukan');
+    //         }
+
+    //         // Get all jamaah packages (jamaah bisa terdaftar di multiple paket)
+    //         $jamaahPakets = DB::table('jamaahpaket')
+    //             ->where('IDPerson', $IDPerson)
+    //             ->get();
+
+    //         if ($jamaahPakets->isEmpty()) {
+    //             return $this->error('Anda belum terdaftar di paket manapun', 404);
+    //         }
+
+    //         // Validate: Jamaah harus terdaftar di paket yang sama dengan meet
+    //         $paketIds = $jamaahPakets->pluck('IDPaket')->toArray();
+    //         if (!in_array($meet->IDPaket, $paketIds)) {
+    //             return $this->error(
+    //                 'Anda tidak dapat join meeting ini karena bukan anggota paket ' . $meet->IDPaket,
+    //                 403
+    //             );
+    //         }
+
+    //         // Validate: Meeting must have started
+    //         if ($meet->TglJamMulai && now()->lt(Carbon::parse($meet->TglJamMulai))) {
+    //             $meetStartTime = Carbon::parse($meet->TglJamMulai);
+    //             $minutesUntil = now()->diffInMinutes($meetStartTime, false);
+
+    //             if ($minutesUntil > 60) {
+    //                 $hoursUntil = round($minutesUntil / 60, 1);
+    //                 return $this->error("Meeting belum dimulai. Dimulai dalam $hoursUntil jam lagi.", 400);
+    //             } else {
+    //                 return $this->error("Meeting belum dimulai. Dimulai dalam $minutesUntil menit lagi.", 400);
+    //             }
+    //         }
+
+    //         // Auto-close if meeting has expired
+    //         if ($meet->TglJamSelesai && now()->gt(Carbon::parse($meet->TglJamSelesai))) {
+    //             $meet->update(['StatusSesi' => 'SELESAI']);
+    //             Log::info('Meeting auto-closed on join attempt (expired): ' . $IDVoiceMeet);
+    //             return $this->error('Meeting sudah berakhir', 400);
+    //         }
+
+    //         // Cek apakah sudah pernah join sebelumnya
+    //         $existingJoin = JamaahJoin::where('IDVoiceMeet', $IDVoiceMeet)
+    //             ->where('IDPerson', $IDPerson)
+    //             ->first();
+
+    //         if ($existingJoin) {
+    //             // Only update if user has left (re-joining)
+    //             if ($existingJoin->TglJamLeft !== null) {
+    //                 // User is re-joining after leaving
+    //                 $existingJoin->update([
+    //                     'TglJamJoin' => now()->format('Y-m-d H:i:s'),
+    //                     'TglJamLeft' => null,
+    //                 ]);
+    //                 Log::info('User re-joined meet: ' . $IDPerson . ' re-joined ' . $IDVoiceMeet);
+    //             } else {
+    //                 // User is still in meeting, don't update
+    //                 Log::info('User already in meeting: ' . $IDPerson . ' already in ' . $IDVoiceMeet);
+    //             }
+    //         } else {
+    //             // Create new record - use meet's IDPaket, not jamaah's
+    //             JamaahJoin::create([
+    //                 'TglJamJoin' => now()->format('Y-m-d H:i:s'),
+    //                 'TglJamLeft' => null,
+    //                 'IDVoiceMeet' => $IDVoiceMeet,
+    //                 'IDPaket' => $meet->IDPaket, // Use meet's package, not jamaah's
+    //                 'IDPerson' => $IDPerson,
+    //             ]);
+    //             Log::info('User joined meet for first time: ' . $IDPerson . ' joined ' . $IDVoiceMeet);
+    //         }
+
+    //         Log::info('Jamaah joined meet: ' . $IDPerson . ' joined ' . $IDVoiceMeet);
+
+    //         return $this->success(null, 'Berhasil join meet');
+    //     } catch (\Exception $e) {
+    //         Log::error('Meet join error: ' . $e->getMessage());
+    //         return $this->error('Gagal join meet', 500);
+    //     }
+    // }
+
     public function join(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -343,16 +442,19 @@ class MeetController extends BaseApiController
                 );
             }
 
-            // Validate: Meeting must have started
-            if ($meet->TglJamMulai && now()->lt(Carbon::parse($meet->TglJamMulai))) {
+            // Validate: Meeting must have started (allow 5 minutes early)
+            if ($meet->TglJamMulai) {
                 $meetStartTime = Carbon::parse($meet->TglJamMulai);
-                $minutesUntil = now()->diffInMinutes($meetStartTime, false);
+                // Allow join if current time is not less than (start time - 5 minutes)
+                if (now()->lt($meetStartTime->copy()->subMinutes(5))) {
+                    $minutesUntil = now()->diffInMinutes($meetStartTime, false);
 
-                if ($minutesUntil > 60) {
-                    $hoursUntil = round($minutesUntil / 60, 1);
-                    return $this->error("Meeting belum dimulai. Dimulai dalam $hoursUntil jam lagi.", 400);
-                } else {
-                    return $this->error("Meeting belum dimulai. Dimulai dalam $minutesUntil menit lagi.", 400);
+                    if ($minutesUntil > 60) {
+                        $hoursUntil = round($minutesUntil / 60, 1);
+                        return $this->error("Meeting belum dimulai. Dimulai dalam $hoursUntil jam lagi.", 400);
+                    } else {
+                        return $this->error("Meeting belum dimulai. Dimulai dalam $minutesUntil menit lagi.", 400);
+                    }
                 }
             }
 
