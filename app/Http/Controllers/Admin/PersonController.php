@@ -293,7 +293,7 @@ class PersonController extends Controller
 
         $data = $this->MstPerson->getDatatables($where);
 
-         return $this->datatablesResponse(
+        return $this->datatablesResponse(
             $request,
             $data,
             $this->MstPerson->countAll($where),
@@ -357,9 +357,13 @@ class PersonController extends Controller
                 'message' => 'Berhasil paksa logout user'
             ]);
         } catch (\Throwable $th) {
+            \Log::error('Force Logout Error: ' . $th->getMessage(), [
+                'trace' => $th->getTraceAsString()
+            ]);
+
             return response()->json([
                 'status' => false,
-                'message' => 'Terjadi kesalahan sistem'
+                'message' => 'Terjadi kesalahan sistem: ' . $th->getMessage()
             ]);
         }
     }
