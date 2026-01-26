@@ -69,14 +69,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->view("errors.400", [], 400);
             }
             */
-            if ($statusCode == 403) {
-                return response()->view("errors.403", [], 403);
-            }
-
-            if ($statusCode == 404) {
-                return response()->view("errors.404", [], 404);
-            }
-
+            // if ($statusCode == 403) {
+            //     return response()->view("errors.403", [], 403);
+            // }
+    
+            // if ($statusCode == 404) {
+            //     return response()->view("errors.404", [], 404);
+            // }
+    
             /* if ($statusCode == 500) {
                 return response()->view("errors.500", [], 500);
             }
