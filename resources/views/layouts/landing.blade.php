@@ -13,19 +13,46 @@
 </head>
 
 <body class="antialiased">
+    <!-- Loading Overlay -->
+    <div id="page-loader"
+        class="fixed inset-0 bg-white z-9999 flex items-center justify-center transition-opacity duration-500">
+        <div class="text-center">
+            <img src="{{ asset('assets/logo/Logo-black.svg') }}" alt="Haromain Logo"
+                class="h-16 mx-auto mb-4 animate-pulse">
+            <div class="flex space-x-2 justify-center">
+                <div class="w-3 h-3 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                <div class="w-3 h-3 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                <div class="w-3 h-3 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Livewire Navigation Loading -->
+    <div wire:loading.delay class="fixed inset-0 bg-black/30 z-9998 flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 shadow-2xl">
+            <div class="text-center">
+                <img src="{{ asset('assets/logo/Logo-black.svg') }}" alt="Haromain Logo" class="h-12 mx-auto mb-4">
+                <div class="flex space-x-2 justify-center">
+                    <div class="w-3 h-3 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                    <div class="w-3 h-3 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    <div class="w-3 h-3 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Navbar -->
-    <nav class="{{ request()->routeIs('home') ? 'fixed bg-transparent' : 'bg-white border-b border-gray-200' }} w-full z-50 top-0 start-0 transition-all duration-300"
+    <nav class="w-full z-50 top-0 start-0 transition-all duration-300 {{ request()->routeIs('home') ? 'fixed bg-transparent' : 'sticky bg-white! border-b border-gray-200' }}"
         x-data="{ scrolled: false, mobileMenuOpen: false }" x-init="window.addEventListener('scroll', () => { scrolled = window.pageYOffset > 50 })"
         :class="{
-            'bg-white shadow-md': scrolled && {{ request()->routeIs('home') ? 'true' : 'false' }} || mobileMenuOpen,
+            'bg-white shadow-md': scrolled || mobileMenuOpen,
             'bg-white': mobileMenuOpen
         }">
         <div class="max-w-7xl flex flex-wrap items-center justify-between mx-auto p-4">
             <a href="/" class="flex items-center space-x-3">
-                <img :src="(scrolled && {{ request()->routeIs('home') ? 'true' : 'false' }}) || mobileMenuOpen
-                    ?
-                    '{{ asset('assets/logo/Logo-black.svg') }}' :
-                    '{{ asset('assets/logo/Logo.svg') }}'"
+                <img :src="(scrolled || mobileMenuOpen || !{{ request()->routeIs('home') ? 'true' : 'false' }}) ?
+                '{{ asset('assets/logo/Logo-black.svg') }}' :
+                '{{ asset('assets/logo/Logo.svg') }}'"
                     alt="Haromain Logo" class="h-8 md:h-10 transition-all duration-300"
                     :class="{ 'opacity-80': mobileMenuOpen, 'opacity-100': !mobileMenuOpen }">
             </a>
@@ -35,7 +62,7 @@
                 :class="mobileMenuOpen
                     ?
                     'bg-white text-gray-900 shadow-none' :
-                    ((scrolled || !{{ request()->routeIs('home') ? 'true' : 'false' }}) ? 'text-gray-500' :
+                    (((scrolled || !{{ request()->routeIs('home') ? 'true' : 'false' }})) ? 'text-gray-500' :
                         'text-white')">
                 <span class="sr-only">Open main menu</span>
                 <svg class="w-5 h-5 transition-all duration-300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
@@ -46,38 +73,35 @@
             </button>
 
             @php
-                $activeHome = request()->routeIs('home');
-                $activeKatalog = request()->routeIs('katalog');
-                $activeGaleri = request()->routeIs('galeri');
-                $activeHubungi = request()->routeIs('hubungi-kami');
+                $activeHome = request()->is('/');
+                $activeKatalog = request()->is('katalog*');
+                $activeGaleri = request()->is('galeri*');
+                $activeHubungi = request()->is('hubungi-kami*');
+                $isHome = request()->is('/');
             @endphp
             <div class="hidden md:flex md:items-center md:space-x-2">
-                <a href="/" class="py-2 px-3 rounded transition-color"
-                    :class="scrolled
-                        ?
-                        '{{ $activeHome ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
-                        '{{ $activeHome ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
+                <a href="{{ url('/') }}" wire:navigate class="py-2 px-3 rounded transition-color"
+                    :class="(scrolled || !{{ $isHome ? 'true' : 'false' }}) ?
+                    '{{ $activeHome ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
+                    '{{ $activeHome ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
                     Beranda
                 </a>
-                <a href="/katalog" class="py-2 px-3 rounded transition-color"
-                    :class="scrolled
-                        ?
-                        '{{ $activeKatalog ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
-                        '{{ $activeKatalog ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
+                <a href="{{ url('/katalog') }}" wire:navigate class="py-2 px-3 rounded transition-color"
+                    :class="(scrolled || !{{ $isHome ? 'true' : 'false' }}) ?
+                    '{{ $activeKatalog ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
+                    '{{ $activeKatalog ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
                     Katalog
                 </a>
-                <a href="/galeri" class="py-2 px-3 rounded transition-color"
-                    :class="scrolled
-                        ?
-                        '{{ $activeGaleri ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
-                        '{{ $activeGaleri ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
+                <a href="{{ url('/galeri') }}" wire:navigate class="py-2 px-3 rounded transition-color"
+                    :class="(scrolled || !{{ $isHome ? 'true' : 'false' }}) ?
+                    '{{ $activeGaleri ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
+                    '{{ $activeGaleri ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
                     Galeri
                 </a>
-                <a href="/hubungi-kami" class="py-2 px-3 rounded transition-color"
-                    :class="scrolled
-                        ?
-                        '{{ $activeHubungi ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
-                        '{{ $activeHubungi ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
+                <a href="{{ url('/hubungi-kami') }}" wire:navigate class="py-2 px-3 rounded transition-color"
+                    :class="(scrolled || !{{ $isHome ? 'true' : 'false' }}) ?
+                    '{{ $activeHubungi ? 'text-amber-400! hover:text-amber-400!' : 'text-gray-900! hover:text-amber-400!' }}' :
+                    '{{ $activeHubungi ? 'text-amber-400! hover:text-amber-400!' : 'text-white! hover:text-amber-400!' }}'">
                     Hubungi Kami
                 </a>
             </div>
@@ -92,13 +116,13 @@
                 class="absolute top-full left-0 right-0 bg-white shadow-lg md:hidden z-40"
                 style="will-change: opacity, transform;">
                 <div class="px-2 pt-2 pb-3 space-y-1">
-                    <a href="/"
+                    <a href="{{ url('/') }}" wire:navigate
                         class="block px-3 py-2 rounded-md {{ $activeHome ? 'text-amber-400!' : 'text-gray-900!' }} hover:text-amber-400! hover:bg-gray-100 transition-all duration-200">Beranda</a>
-                    <a href="/katalog"
+                    <a href="{{ url('/katalog') }}" wire:navigate
                         class="block px-3 py-2 rounded-md {{ $activeKatalog ? 'text-amber-400!' : 'text-gray-900!' }} hover:text-amber-400! hover:bg-gray-100 transition-all duration-200">Katalog</a>
-                    <a href="/galeri"
+                    <a href="{{ url('/galeri') }}" wire:navigate
                         class="block px-3 py-2 rounded-md {{ $activeGaleri ? 'text-amber-400!' : 'text-gray-900!' }} hover:text-amber-400! hover:bg-gray-100 transition-all duration-200">Galeri</a>
-                    <a href="/hubungi-kami"
+                    <a href="{{ url('/hubungi-kami') }}" wire:navigate
                         class="block px-3 py-2 rounded-md {{ $activeHubungi ? 'text-amber-400!' : 'text-gray-900!' }} hover:text-amber-400! hover:bg-gray-100 transition-all duration-200">Hubungi
                         Kami</a>
                 </div>
@@ -107,7 +131,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="{{ request()->routeIs('home') ? 'z-10' : 'pt-16 md:pt-20' }}">
+    <main class="{{ request()->routeIs('home') ? 'z-10' : '' }}">
         {{ $slot }}
     </main>
 
@@ -202,6 +226,45 @@
 
     @livewireScripts
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+
+    <!-- Page Loading Script -->
+    <script>
+        // Initial page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const loader = document.getElementById('page-loader');
+
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    loader.style.opacity = '0';
+                    setTimeout(function() {
+                        loader.style.display = 'none';
+                    }, 500);
+                }, 300);
+            });
+        });
+
+        // Livewire navigation loading
+        document.addEventListener('livewire:navigating', function() {
+            // console.log('Navigation started...');
+        });
+
+        document.addEventListener('livewire:navigated', function() {
+            // console.log('Navigation completed!');
+            window.scrollTo(0, 0);
+            // untuk inisiasi ulang flowbite js, jika menggunakan livewire navigate
+            if (window.initFlowbite) {
+                initFlowbite();
+            }
+            // Hide loader if still visible after navigation
+            const loader = document.getElementById('page-loader');
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(function() {
+                    loader.style.display = 'none';
+                }, 500);
+            }
+        });
+    </script>
 </body>
 
 </html>
