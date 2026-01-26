@@ -47,7 +47,7 @@ class PaketController extends Controller
             'menu' => 'Manajemen Paket',
             'JenisPenerbangan' => config('constants.JENIS_PENERBANGAN'),
             'KategoriPaket' => config('constants.KATEGORI_PAKET'),
-            'Maskapai' => MstMaskapai::select('maskapai')->where('isactive',1)->get()
+            'Maskapai' => MstMaskapai::select('Maskapai')->where('IsAktif',1)->get()
         ]);
     }
 
@@ -62,7 +62,7 @@ class PaketController extends Controller
             'hotelpaket'   => HotelPaket::where('IDPaket', $id)->get()->toJson(),
             'JenisPenerbangan' => config('constants.JENIS_PENERBANGAN'),
             'KategoriPaket' => config('constants.KATEGORI_PAKET'),
-            'Maskapai' => MstMaskapai::select('maskapai')->where('isactive',1)->get()
+            'Maskapai' => MstMaskapai::select('Maskapai')->where('IsAktif',1)->get()
         ]);
     }
 
@@ -87,8 +87,9 @@ class PaketController extends Controller
                 'TglPulang'        => $data['TglPulang'],
                 'Maskapai'         => $data['Maskapai'],
                 'JenisPenerbangan' => $data['JenisPenerbangan'],
+                'BerangkatDari'    => $data['BerangkatDari'],
                 'LandingDi'        => $data['LandingDi'],
-                'LamaHari'         => $data['LamaHari'],
+                'LamaHari'         => $data['LamaHari'] ?? (new \DateTime($data['TglPulang']))->diff(new \DateTime($data['TglBerangkat']))->days + 1,
                 'BiayaQuad'        => str_replace(',', '', $data['BiayaQuad']),
                 'BiayaTriple'      => str_replace(',', '', $data['BiayaTriple']),
                 'BiayaDouble'      => str_replace(',', '', $data['BiayaDouble']),
@@ -104,7 +105,8 @@ class PaketController extends Controller
                 'ExcludeFasilitas' => isset($data['ExcludeFasilitas']) ? json_encode($data['ExcludeFasilitas']) : null,
             ];
 
-            if (!empty($IDPaket)) {
+            if (!empty($IDPaket) && $IDPaket !== 'null') {
+                unset($paket['IDTravel']); // Prevent updating IDTravel to avoid FK constraint violation
 
                 $gambar = [];
 
@@ -189,7 +191,8 @@ class PaketController extends Controller
                             SyaratPaket::where('NoUrutSyarat', $data['NoUrutSyarat'][$i])
                                 ->update([
                                     'NamaSyarat' => $value,
-                                    'Keterangan' => $data['Keterangan'][$i] ?? null
+                                    'Keterangan' => $data['Keterangan'][$i] ?? null,
+                                    // Remove explicit FK update if not needed, or ensure it matches
                                 ]);
                         } else {
                             SyaratPaket::create([
@@ -331,7 +334,8 @@ class PaketController extends Controller
             DB::rollBack();
             return response()->json([
                 'status' => false,
-                'message' => 'Gagal menyimpan data',
+                'message' => 'Gagal menyimpan data: ' . $e->getMessage(),
+                'error' => $e->getMessage()
             ], 500);
         }
     }

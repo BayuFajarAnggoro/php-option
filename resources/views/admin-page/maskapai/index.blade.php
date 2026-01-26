@@ -67,7 +67,7 @@
                         className: "text-center"
                     },
                     {
-                        data: 'maskapai'
+                        data: 'Maskapai'
                     },
                     {
                         data: null,
@@ -76,8 +76,8 @@
                         render: function(data) {
 
 
-                            if (data.logo) {
-                                return `<img src="{{ asset('assets/maskapai') }}/${data.logo}" style="height:40px">`
+                            if (data.Logo) {
+                                return `<img src="{{ asset('assets/maskapai') }}/${data.Logo}" style="height:40px">`
                             }
                             return `<img src="${baseURL}assets/admin-page/icon/no-image.svg" style="height:40px">`
                         }
@@ -88,8 +88,8 @@
                         orderable: false,
                         searchable: false,
                         render: function(data) {
-                            let checked = data.isactive == 1 ? 'checked' : '';
-                            return `<input type="checkbox" ${checked} value="${data.isactive}" data-id="${data.id_maskapai}" class="bs-toggle" data-toggle="toggle" data-onstyle="success" data-size="sm" data-on="Aktif" data-off="Nonaktif">`;
+                            let checked = data.IsAktif == 1 ? 'checked' : '';
+                            return `<input type="checkbox" ${checked} value="${data.IsAktif}" data-id="${data.IDMaskapai}" class="bs-toggle" data-toggle="toggle" data-onstyle="success" data-size="sm" data-on="Aktif" data-off="Nonaktif">`;
                         }
                     },
 
@@ -99,9 +99,9 @@
                         searchable: false,
                         render: function(data) {
                             let edit =
-                                `<a class="btn btn-inverse-info btn-edit p-2 mr-2" href="{{ url('admin/maskapai/edit') }}?id=${btoa(data.id_maskapai)}"> <i class="fa fa-edit text-behance"></i> </a>`
+                                `<a class="btn btn-inverse-info btn-edit p-2 mr-2" href="{{ url('admin/maskapai/edit') }}?id=${btoa(data.IDMaskapai)}"> <i class="fa fa-edit text-behance"></i> </a>`
                             let del =
-                                `<button class="btn btn-inverse-danger btn-del p-2" data-id="${data.id_maskapai}"> <i class="fa fa-trash"></i> </button>`
+                                `<button class="btn btn-inverse-danger btn-del p-2" data-id="${data.IDMaskapai}"> <i class="fa fa-trash"></i> </button>`
 
                             return edit + del;
                         }

@@ -34,11 +34,11 @@
                                                 <th>Tujuan Paket</th>
                                                 <th>Maskapai</th>
                                                 <th>Jenis Penerbangan</th>
+                                                <th>Berangkat Dari</th>
                                                 <th>Landing Di</th>
                                                 <th>Tanggal Berangkat</th>
                                                 <th>Tanggal Selesai</th>
                                                 <th>Dokumen</th>
-                                                <th>Tour Leader</th>
                                                 <th>Status</th>
                                                 <th>Aksi</th>
                                             </tr>
@@ -140,6 +140,9 @@
                         data: 'JenisPenerbangan'
                     },
                     {
+                        data: 'BerangkatDari'
+                    },
+                    {
                         data: 'LandingDi'
                     },
                     {
@@ -158,9 +161,6 @@
                         data: 'Dokumen',
                         orderable: false,
                         searchable: false,
-                    },
-                    {
-                        data: 'NamaLeader'
                     },
                     {
                         data: null,

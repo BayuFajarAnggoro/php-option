@@ -70,12 +70,13 @@ Route::prefix('paket')->group(function () {
 // Jamaah Routes
 Route::prefix('jamaah')->group(function () {
     Route::get('paid/{IDPerson}', [JamaahController::class, 'paid']);
-    Route::get('paid-all', [JamaahController::class, 'paidAll']);
+    Route::get('paidall', [JamaahController::class, 'paidAll']);
     Route::get('person/{IDPerson}', [JamaahController::class, 'person']);
     Route::get('history/{IDPerson}', [JamaahController::class, 'history']);
     Route::get('history-agen', [JamaahController::class, 'historyAgen']);
     Route::get('paket/{IDTravel}/{IDPaket}', [JamaahController::class, 'paket']);
-    Route::get('detail/{IDTravel}/{IDPaket}/{IDPerson}', [JamaahController::class, 'detail']);
+    Route::get('detail', [JamaahController::class, 'detail']);
+    Route::post('/', [JamaahController::class, 'store']);
     Route::post('store', [JamaahController::class, 'store']);
     Route::post('dokumen', [JamaahController::class, 'dokumen']);
     Route::put('update', [JamaahController::class, 'update']);

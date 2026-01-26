@@ -30,14 +30,14 @@
                                 @csrf
 
                                 @if ($editMode)
-                                    <input type="hidden" name="id" value="{{ $maskapaiData['id_maskapai'] }}">
-                                    <input type="hidden" name="old_logo" value="{{ $maskapaiData['logo'] }}">
+                                    <input type="hidden" name="id" value="{{ $maskapaiData['IDMaskapai'] }}">
+                                    <input type="hidden" name="old_logo" value="{{ $maskapaiData['Logo'] }}">
                                 @endif
 
                                 <div class="form-group">
                                     <label for="nama">Nama Maskapai</label>
                                     <input type="text" class="form-control" id="nama" name="maskapai"
-                                        value="{{ $editMode ? $maskapaiData['maskapai'] : '' }}" required>
+                                        value="{{ $editMode ? $maskapaiData['Maskapai'] : '' }}" required>
                                 </div>
 
                                 <div class="form-group">

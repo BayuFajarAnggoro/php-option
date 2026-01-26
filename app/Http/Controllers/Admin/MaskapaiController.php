@@ -36,7 +36,7 @@ class MaskapaiController extends Controller
     {
         $IDMaskapai = base64_decode($request->id);
 
-        $dataMaskapai = $this->MstMaskapai->where('id_maskapai', $IDMaskapai)->first();
+        $dataMaskapai = $this->MstMaskapai->where('IDMaskapai', $IDMaskapai)->first();
 
         return view('admin-page.maskapai.tambah', [
             'menu' => 'Data Maskapai',
@@ -52,8 +52,8 @@ class MaskapaiController extends Controller
         $id      = $request->id;
 
         if ($isAktif == 1) {
-            $this->MstMaskapai->where('id_maskapai', $id)->update([
-                'isactive' => 0
+            $this->MstMaskapai->where('IDMaskapai', $id)->update([
+                'IsAktif' => 0
             ]);
 
             $this->ServerLog->insertLog($id, 'Nonaktifkan', 'Data Maskapai');
@@ -64,8 +64,8 @@ class MaskapaiController extends Controller
             ]);
         }
 
-        $this->MstMaskapai->where('id_maskapai', $id)->update([
-            'isactive' => 1
+        $this->MstMaskapai->where('IDMaskapai', $id)->update([
+            'IsAktif' => 1
         ]);
 
         $this->ServerLog->insertLog($id, 'Aktifkan', 'Data Maskapai');
@@ -81,7 +81,7 @@ class MaskapaiController extends Controller
         try {
             $id = $request->id;
 
-            $maskapai = $this->MstMaskapai->where('id_maskapai', $id)->first();
+            $maskapai = $this->MstMaskapai->where('IDMaskapai', $id)->first();
 
             if (!$maskapai) {
                 return response()->json([
@@ -90,7 +90,7 @@ class MaskapaiController extends Controller
                 ]);
             }
 
-            $this->MstMaskapai->where('id_maskapai', $id)->delete();
+            $this->MstMaskapai->where('IDMaskapai', $id)->delete();
 
             $this->ServerLog->insertLog($id, 'Hapus', 'Data maskapai');
 
@@ -125,8 +125,8 @@ class MaskapaiController extends Controller
         $IDMaskapai = $request->id;
 
         $maskapaiData = [
-            'maskapai' => $request->maskapai,
-            'isactive'  => 1,
+            'Maskapai' => $request->maskapai,
+            'IsAktif'  => 1,
         ];
 
         if ($request->hasFile('logo')) {
@@ -148,7 +148,7 @@ class MaskapaiController extends Controller
                 ]);
             }
 
-            $maskapaiData['logo'] = $upload;
+            $maskapaiData['Logo'] = $upload;
 
             if ($IDMaskapai && $request->filled('old_logo')) {
                 $this->deleteFile('assets/maskapai/' . $request->old_logo);
@@ -157,7 +157,7 @@ class MaskapaiController extends Controller
 
         if ($IDMaskapai) {
 
-            $this->MstMaskapai->where('id_maskapai', $IDMaskapai)->update($maskapaiData);
+            $this->MstMaskapai->where('IDMaskapai', $IDMaskapai)->update($maskapaiData);
 
             $this->ServerLog->insertLog($IDMaskapai, 'Edit', 'Data Maskapai');
 
@@ -171,7 +171,7 @@ class MaskapaiController extends Controller
         $result = $this->MstMaskapai->create($maskapaiData);
 
         if ($result) {
-            $this->ServerLog->insertLog($result->id_maskapai, 'Tambah', 'Data Maskapai');
+            $this->ServerLog->insertLog($result->IDMaskapai, 'Tambah', 'Data Maskapai');
 
             return response()->json([
                 'status'   => true,

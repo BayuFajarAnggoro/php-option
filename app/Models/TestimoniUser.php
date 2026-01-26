@@ -9,7 +9,7 @@ class TestimoniUser extends Model
 {
     use HasFactory;
 
-    protected $table = 'testioniuser';
+    protected $table = 'testimoniuser';
     protected $primaryKey = 'IDTestimoni';
     public $incrementing = false;
     public $timestamps = false;

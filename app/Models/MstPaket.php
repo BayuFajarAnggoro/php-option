@@ -31,6 +31,7 @@ class MstPaket extends Model
         'NamaPaket',
         'Maskapai',
         'JenisPenerbangan',
+        'BerangkatDari',
         'LandingDi',
         'Keterangan',
         'Deskripsi',
@@ -712,7 +713,7 @@ class MstPaket extends Model
         return DB::table('mstpaket')
             ->join('msttravel', 'msttravel.IDTravel', '=', 'mstpaket.IDTravel')
             ->leftJoin('mstkab', 'msttravel.IDKab', '=', 'mstkab.IDKab')
-            ->leftJoin('mstmaskapai', 'mstpaket.maskapai', '=', 'mstmaskapai.maskapai')
+            ->leftJoin('mstmaskapai', 'mstpaket.Maskapai', '=', 'mstmaskapai.Maskapai')
             ->where($where)
             ->first();
     }

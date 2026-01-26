@@ -205,7 +205,7 @@
                                         <label>Keberangkatan</label>
                                         <input type="text" name="TglBerangkat" id="TglBerangkat"
                                             class="form-control datepicker"
-                                            value="{{ isset($paket->TglBerangkat) ? datetime_to_date($paket->TglBerangkat) : '' }}">
+                                            value="{{ isset($paket->TglBerangkat) ? datetime_to_date($paket->TglBerangkat) : '' }}" required>
                                     </div>
 
                                     {{-- Tanggal Pulang --}}
@@ -213,7 +213,7 @@
                                         <label>Kepulangan</label>
                                         <input type="text" name="TglPulang" id="TglPulang"
                                             class="form-control datepicker"
-                                            value="{{ isset($paket->TglPulang) ? datetime_to_date($paket->TglPulang) : '' }}">
+                                            value="{{ isset($paket->TglPulang) ? datetime_to_date($paket->TglPulang) : '' }}" required>
                                     </div>
 
                                     <div class="form-group col-md-6">
@@ -221,9 +221,9 @@
                                         <select name="Maskapai" class="form-control select2" required>
                                             <option value="">Pilih Maskapai</option>
                                             @foreach ($Maskapai as $mskp)
-                                                <option value="{{ $mskp->maskapai }}"
-                                                    {{ ($paket->Maskapai ?? '') === $mskp->maskapai ? 'selected' : '' }}>
-                                                    {{ $mskp->maskapai }}
+                                                <option value="{{ $mskp->Maskapai }}"
+                                                    {{ ($paket->Maskapai ?? '') === $mskp->Maskapai ? 'selected' : '' }}>
+                                                    {{ $mskp->Maskapai }}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -242,6 +242,12 @@
                                         </select>
                                     </div>
 
+                                    <div class="form-group col-md-6">
+                                        <label>Berangkat Dari</label>
+                                        <input type="text" name="BerangkatDari" class="form-control"
+                                            placeholder="Masukkan Berangkat Dari" value="{{ $paket->BerangkatDari ?? '' }}"
+                                            required>
+                                    </div>
                                     <div class="form-group col-md-6">
                                         <label>Landing Di</label>
                                         <input type="text" name="LandingDi" class="form-control"

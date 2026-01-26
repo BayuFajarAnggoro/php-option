@@ -12,27 +12,48 @@ class MstMaskapai extends Model
 {
     use HasDatatableParams , HasDatatablesPagination;
     protected $table = 'mstmaskapai';
-    protected $primaryKey = 'id_maskapai';
+    protected $primaryKey = 'IDMaskapai';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     protected $fillable = [
-        'maskapai',
-        'logo',
-        'isactive',
+        'IDMaskapai',
+        'Maskapai',
+        'Logo',
+        'IsAktif',
     ];
 
     public $timestamps = false;
 
-    protected static $columnOrder  = [null, 'id_maskapai', 'maskapai','logo', 'isactive'];
-    protected static $columnSearch = ['maskapai'];
-    protected static $order        = ['maskapai' => 'asc'];
+    protected static $columnOrder  = [null, 'Maskapai', 'Logo', 'IsAktif', null];
+    protected static $columnSearch = ['Maskapai'];
+    protected static $order        = ['Maskapai' => 'asc'];
 
     private $IDMaskapai = null;
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            if (empty($model->IDMaskapai)) {
+                $last = self::orderBy('IDMaskapai', 'desc')->first();
+                if (!$last) {
+                    $model->IDMaskapai = 'MAS-0001';
+                } else {
+                    $lastId = $last->IDMaskapai;
+                    $number = (int) substr($lastId, 4);
+                    $newNumber = $number + 1;
+                    $model->IDMaskapai = 'MAS-' . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+                }
+            }
+        });
+    }
 
     public static function findByID($id)
     {
-        return self::select('id_maskapai', 'maskapai','logo', 'isactive')
-            ->where('id_maskapai', $id)
+        return self::select('IDMaskapai', 'Maskapai','Logo', 'IsAktif')
+            ->where('IDMaskapai', $id)
             ->first();
     }
 
@@ -49,15 +70,15 @@ class MstMaskapai extends Model
     public function findAll(): array
     {
         $query = DB::table($this->table)
-            ->select('id_maskapai', 'maskapai','logo', 'isactive')
-            ->orderBy('maskapai', 'ASC');
+            ->select('IDMaskapai', 'Maskapai','Logo', 'IsAktif')
+            ->orderBy('Maskapai', 'ASC');
 
         if ($this->getCari()) {
-            $query->where('maskapai', 'like', '%' . $this->getCari() . '%');
+            $query->where('Maskapai', 'like', '%' . $this->getCari() . '%');
         }
 
         if ($this->getIDMaskapai()) {
-            $query->where('id_maskapai', $this->getIDMaskapai());
+            $query->where('IDMaskapai', $this->getIDMaskapai());
         }
 
         if ($this->getLimit() > 0) {
@@ -72,11 +93,11 @@ class MstMaskapai extends Model
         $query = DB::table($this->table);
 
         if ($this->getCari()) {
-            $query->where('maskapai', 'like', '%' . $this->getCari() . '%');
+            $query->where('Maskapai', 'like', '%' . $this->getCari() . '%');
         }
 
         if ($this->getIDMaskapai()) {
-            $query->where('IDKota', $this->getIDMaskapai());
+            $query->where('IDMaskapai', $this->getIDMaskapai());
         }
 
         return $query->count();
