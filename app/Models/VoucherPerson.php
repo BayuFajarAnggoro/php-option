@@ -43,8 +43,6 @@ class VoucherPerson extends Model
         ]);
     }
 
-
-
     public static function generateIDVoucher(): string
     {
         $year = now()->format('Y');

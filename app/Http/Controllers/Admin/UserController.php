@@ -6,12 +6,16 @@ use App\Models\MstTravel;
 use App\Models\ServerLog;
 use App\Models\UserLogin;
 use Illuminate\Http\Request;
+use App\Traits\DatatablesResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+    use DatatablesResponse;
 
+    public function __construct(protected UserLogin $UserLogin) {}
 
     public function index()
     {
@@ -32,7 +36,7 @@ class UserController extends Controller
     {
         $username = base64_decode($request->query('u'));
 
-        $userlogin = UserLogin::where('UserName', $username)->first();
+        $userlogin = $this->UserLogin->where('UserName', $username)->first();
 
         return view('admin-page.user.tambah', [
             'menu' => 'Manajemen User',
@@ -47,7 +51,7 @@ class UserController extends Controller
         $isUpdate = !empty($data['id']);
         $oldFoto = $data['old_Foto'] ?? null;
 
-        unset($data['id'], $data['old_Foto'],$data['_token']);
+        unset($data['id'], $data['old_Foto'], $data['_token']);
 
         if ($isUpdate) {
 
@@ -79,12 +83,12 @@ class UserController extends Controller
             }
 
             if (!empty($data['UserPsw'])) {
-                $data['UserPsw'] = md5($data['UserPsw']);
+                $data['UserPsw'] = Hash::make($data['UserPsw']);
             } else {
                 unset($data['UserPsw']);
             }
 
-            UserLogin::where('UserName', $data['UserName'])->update($data);
+            $this->UserLogin->where('UserName', $data['UserName'])->update($data);
             (new ServerLog)->insertLog($data['UserName'], 'Edit', 'User Login');
             return response()->json([
                 'status' => true,
@@ -93,15 +97,15 @@ class UserController extends Controller
             ]);
         }
 
-        if (UserLogin::where('UserName', $data['UserName'])->exists()) {
+        if ($this->UserLogin->where('UserName', $data['UserName'])->exists()) {
             return response()->json(['status' => false, 'message' => 'Username sudah digunakan']);
         }
 
-        if (UserLogin::where('Email', $data['Email'])->exists()) {
+        if ($this->UserLogin->where('Email', $data['Email'])->exists()) {
             return response()->json(['status' => false, 'message' => 'Email sudah digunakan']);
         }
 
-        if (UserLogin::where('HPNo', $data['HPNo'])->exists()) {
+        if ($this->UserLogin->where('HPNo', $data['HPNo'])->exists()) {
             return response()->json(['status' => false, 'message' => 'No HP sudah digunakan']);
         }
 
@@ -125,9 +129,9 @@ class UserController extends Controller
 
         $data['UserStatus'] = 1;
         $data['IsAktif'] = 1;
-        $data['UserPsw'] = md5($data['UserPsw']);
+        $data['UserPsw'] = Hash::make($data['UserPsw']);
 
-        UserLogin::create($data);
+        $this->UserLogin->create($data);
         (new ServerLog)->insertLog($data['UserName'], 'Tambah', 'User Login');
         return response()->json([
             'status' => true,
@@ -142,7 +146,7 @@ class UserController extends Controller
         $username = $request->query('username');
 
         if ($isAktif == 1) {
-            UserLogin::where('UserName', $username)->update(['IsAktif' => 0]);
+            $this->UserLogin->where('UserName', $username)->update(['IsAktif' => 0]);
             (new ServerLog)->insertLog($username, 'Nonaktifkan', 'User Login');
             return response()->json([
                 'status' => true,
@@ -150,7 +154,7 @@ class UserController extends Controller
             ]);
         }
 
-        UserLogin::where('UserName', $username)->update(['IsAktif' => 1]);
+        $this->UserLogin->where('UserName', $username)->update(['IsAktif' => 1]);
         (new ServerLog)->insertLog($username, 'Aktifkan', 'User Login');
         return response()->json([
             'status' => true,
@@ -164,7 +168,7 @@ class UserController extends Controller
             $username = $request->query('username');
             $foto = $request->query('foto');
 
-            UserLogin::where('UserName', $username)->delete();
+            $this->UserLogin->where('UserName', $username)->delete();
 
             if ($foto && File::exists(public_path('assets/foto-profil/' . $foto))) {
                 File::delete(public_path('assets/foto-profil/' . $foto));
@@ -185,22 +189,13 @@ class UserController extends Controller
 
     public function get(Request $request)
     {
-        $list = UserLogin::getDatatables();
+        $list = $this->UserLogin->getDatatables();
 
-        $data = [];
-        $no = $request->input('start');
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->input('draw'),
-            'recordsTotal' => UserLogin::countAll(),
-            'recordsFiltered' => UserLogin::countFiltered(),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->UserLogin->countAll(),
+            $this->UserLogin->countFiltered()
+        );
     }
 }

@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class UserLogin extends Authenticatable
 {
-    use HasFactory;
+    use HasFactory, HasDatatablesPagination;
 
     protected $table = 'userlogin';
     protected $primaryKey = 'UserName';
@@ -63,7 +64,7 @@ class UserLogin extends Authenticatable
         'NamaLengkap' => 'asc'
     ];
 
-    protected static function datatablesQuery()
+    public function getDatatablesQuery()
     {
         $query = DB::table('userlogin')
             ->leftJoin('msttravel', 'userlogin.IDTravel', '=', 'msttravel.IDTravel')
@@ -101,72 +102,14 @@ class UserLogin extends Authenticatable
         return $query;
     }
 
-    public static function getDatatables()
+    public function countFiltered()
     {
-        $query = self::datatablesQuery();
-
-        if (request('length') != -1) {
-            $query->limit(request('length'))->offset(request('start'));
-        }
-
-        return $query->get();
+        return $this->getDatatablesQuery()->count();
     }
 
-    public static function countFiltered()
-    {
-        return self::datatablesQuery()->count();
-    }
-
-    public static function countAll()
+    public function countAll()
     {
         return DB::table('userlogin')->count();
     }
 
-    public function getAuthPassword()
-    {
-        return $this->UserPsw;
-    }
-
-
-
-    public static function findOne(array $where)
-    {
-        return self::where($where)->first();
-    }
-
-    public static function updateData(array $where, array $data)
-    {
-        return self::where($where)->update($data);
-    }
-
-    public static function deleteData(array $where)
-    {
-        return self::where($where)->delete();
-    }
-
-    public static function insertData(array $data)
-    {
-        return self::create($data);
-    }
-
-    public static function login($keyword, $password)
-    {
-        return self::where(function ($q) use ($keyword) {
-            $q->where('UserName', $keyword)
-                ->orWhere('HPNo', $keyword);
-        })
-            ->where('UserPsw', $password)
-            ->where('IsAktif', 1)
-            ->first();
-    }
-
-    public static function findByUsernameHP($keyword)
-    {
-        return self::where(function ($q) use ($keyword) {
-            $q->where('UserName', $keyword)
-                ->orWhere('HPNo', $keyword);
-        })
-            ->where('IsAktif', 1)
-            ->first();
-    }
 }

@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Traits\UploadFileTrait;
 use App\Models\MstPerson;
-use App\Models\VoucherPerson;
+use Illuminate\Http\Request;
 use App\Models\SistemSetting;
-use Illuminate\Support\Facades\Mail;
+use App\Models\VoucherPerson;
+use App\Traits\UploadFileTrait;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class PersonController extends Controller
 {
@@ -164,7 +165,7 @@ class PersonController extends Controller
             ], 406);
         }
 
-        $KodeVerifikasi = MstPerson::generateRandomString(6);
+        $KodeVerifikasi = $this->MstPerson::generateRandomString(6);
 
         // Cek referral jika ada
         if (!empty($data['KodeReferral'])) {
@@ -178,7 +179,7 @@ class PersonController extends Controller
             $data['IDPersonReferral'] = $cekReferral[0]->IDPerson;
         }
 
-        $data['IDPerson'] = MstPerson::generateIDPerson();
+        $data['IDPerson'] = $this->MstPerson->generateIDPerson();
         $data['LastModified'] = now()->format('Y-m-d H:i:s');
         $data['Tgl_Register'] = now()->format('Y-m-d H:i:s');
         $data['StatusPerson'] = config('constants.PERSON_JAMAAH');
@@ -186,8 +187,8 @@ class PersonController extends Controller
         $data['KodeVerifikasi'] = $KodeVerifikasi;
         $data['IsAktif'] = 1;
         $data['KodeReferral'] = $this->MstPerson->generateKodeReferral();
-        $data['IsVerified'] = 1; // Auto verified
-        $data['Password'] = md5($data['Password'] ?? '');
+        $data['IsVerified'] = 1;
+        $data['Password'] = Hash::make($data['Password']);
 
         $inserted = $this->MstPerson->insert($data);
 

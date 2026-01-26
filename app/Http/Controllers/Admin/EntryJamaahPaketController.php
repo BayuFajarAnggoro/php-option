@@ -10,11 +10,14 @@ use App\Models\MstPerson;
 use App\Models\Lokasi;
 use App\Models\ServerLog;
 use App\Models\AgenTravel;
+use App\Traits\DatatablesResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class EntryJamaahPaketController extends Controller
 {
+    use DatatablesResponse;
+
     protected $IDTravel;
     protected $lokasi;
     protected $MstPerson;
@@ -147,19 +150,11 @@ class EntryJamaahPaketController extends Controller
 
         $list = $this->jamaahPaket->get_datatables($where);
 
-        $data = [];
-        $no = $request->start;
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->draw,
-            'recordsTotal' => $this->jamaahPaket->count_all($where),
-            'recordsFiltered' => $this->jamaahPaket->count_filtered($where),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->jamaahPaket->count_all(),
+            $this->jamaahPaket->count_filtered($where)
+        );
     }
 }

@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use App\Traits\HasDatatableParams;
 use Illuminate\Http\Request;
+use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 
 class MstMaskapai extends Model
 {
-    use HasDatatableParams;
+    use HasDatatableParams , HasDatatablesPagination;
     protected $table = 'mstmaskapai';
     protected $primaryKey = 'id_maskapai';
 
@@ -81,7 +82,7 @@ class MstMaskapai extends Model
         return $query->count();
     }
 
-    private static function datatablesQuery(Request $request)
+    private function datatablesQuery(Request $request)
     {
         $query = self::query();
 
@@ -111,21 +112,9 @@ class MstMaskapai extends Model
         return $query;
     }
 
-    public static function getDatatables(Request $request)
+    public function countFiltered(Request $request)
     {
-        $query = self::datatablesQuery($request);
-
-        if ($request->length != -1) {
-            $query->offset($request->start)
-                ->limit($request->length);
-        }
-
-        return $query->get();
-    }
-
-    public static function countFiltered(Request $request)
-    {
-        return self::datatablesQuery($request)->count();
+        return $this->datatablesQuery($request)->count();
     }
 
     public static function countAllDatatables()

@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\MstKonten as Konten;
-use App\Models\MstKategoriKonten;
 use App\Models\ServerLog;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Traits\UploadFileTrait;
+use App\Models\MstKategoriKonten;
+use App\Traits\DatatablesResponse;
+use App\Models\MstKonten as Konten;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 
 class ArtikelController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
     protected string $jenisKonten = 'ARTIKEL';
 
@@ -119,7 +120,7 @@ class ArtikelController extends Controller
             ]);
         }
 
-        $data['IDKonten'] = $this->konten->generateIDKonten();
+        $data['IDKonten'] = $this->konten->generateID();
         $data['IsRekomendasi'] = 0;
 
         $this->konten->create($data);
@@ -221,19 +222,12 @@ class ArtikelController extends Controller
             ->setJenisKonten($this->jenisKonten)
             ->get_datatables();
 
-        $data = [];
-        $no = $request->post('start');
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
 
-        return response()->json([
-            'draw' => $request->post('draw'),
-            'recordsTotal' => $this->konten->count_all_datatables(),
-            'recordsFiltered' => $this->konten->count_filtered(),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->konten->count_all_datatables(),
+            $this->konten->count_filtered()
+        );
     }
 }

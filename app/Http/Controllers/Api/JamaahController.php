@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Traits\UploadFileTrait;
-use App\Models\MstPerson;
 use App\Models\MstPaket;
-use App\Models\JamaahPaket;
+use App\Models\MstPerson;
 use App\Models\MstTravel;
 use App\Models\AgenTravel;
+use App\Models\JamaahPaket;
+use Illuminate\Http\Request;
+use App\Traits\UploadFileTrait;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Response;
 
 class JamaahController extends Controller
@@ -171,12 +172,12 @@ class JamaahController extends Controller
                 'NIK' => $data['NIK'] ?? null,
                 'Email' => $data['Email'],
                 'NoHP' => $data['NoHP'],
-                'IDPerson' => MstPerson::generateIDPerson(),
+                'IDPerson' => $this->MstPerson->generateIDPerson(),
                 'LastModified' => now()->format('Y-m-d H:i:s'),
                 'Tgl_Register' => now()->format('Y-m-d H:i:s'),
                 'StatusPerson' => config('constants.PERSON_JAMAAH') ?? 'JAMAAH',
                 'UserName' => $data['NoHP'],
-                'Password' => md5($data['Password'] ?? ''),
+                'Password' => Hash::make($data['Password']),
                 'KodeVerifikasi' => $KodeVerifikasi,
                 'IsVerified' => 1,
                 'IsAktif' => 1,

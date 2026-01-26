@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKonten extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstkonten';
     protected $primaryKey = 'IDKonten';
@@ -61,25 +63,21 @@ class MstKonten extends Model
 
     protected $order = ['TanggalKonten' => 'desc'];
 
-    public static function generateIDKonten()
+    public function generateID()
     {
-        $today = date('Ymd');
+        $today  = date('Ymd');
         $prefix = 'KTN-' . $today . '-';
 
-        $last = DB::table('mstkonten')
-            ->where('IDKonten', 'like', $prefix . '%')
-            ->orderByDesc('IDKonten')
-            ->first();
-
-        if (!$last) {
-            return $prefix . '0001';
-        }
-
-        $lastSequence = substr($last->IDKonten, -4);
-        $newSequence = str_pad(((int)$lastSequence) + 1, 4, '0', STR_PAD_LEFT);
-
-        return $prefix . $newSequence;
+        return $this->generateSequentialId([
+            'column' => 'IDKonten',
+            'prefix' => $prefix,
+            'pad'    => 4,
+            'scope'  => function ($q) use ($prefix) {
+                $q->where('IDKonten', 'like', $prefix . '%');
+            }
+        ]);
     }
+
 
     public static function findKonten($idKonten = null, $lat = null, $lng = null)
     {
@@ -258,7 +256,7 @@ class MstKonten extends Model
     }
 
 
-    private function _get_datatables_query()
+    private function getDatatablesQuery()
     {
         $query = DB::table('mstkonten as k')
             ->select(
@@ -321,20 +319,9 @@ class MstKonten extends Model
         return $query;
     }
 
-    public function get_datatables()
-    {
-        $query = $this->_get_datatables_query();
-
-        if (isset($_POST['length']) && $_POST['length'] != -1) {
-            $query->limit($_POST['length'])->offset($_POST['start']);
-        }
-
-        return $query->get();
-    }
-
     public function count_filtered()
     {
-        return $this->_get_datatables_query()->count();
+        return $this->getDatatablesQuery()->count();
     }
 
     public function count_all_datatables()

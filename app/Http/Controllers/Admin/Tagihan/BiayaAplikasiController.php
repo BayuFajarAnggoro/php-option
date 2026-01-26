@@ -6,10 +6,13 @@ use App\Models\MstPaket;
 use App\Models\TrKasTravel;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\Auth;
 
 class BiayaAplikasiController extends Controller
 {
+    use DatatablesResponse;
+
     protected TrKasTravel $trkastravel;
     protected MstPaket $paket;
     protected  $IDTravel;
@@ -45,19 +48,11 @@ class BiayaAplikasiController extends Controller
 
         $list = $this->trkastravel->getDatatables($where);
 
-        $data = [];
-        $no = (int) $request->start;
-
-        foreach ($list as $row) {
-            $row->No = ++$no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw'            => (int) $request->draw,
-            'recordsTotal'    => $this->trkastravel->countAll($where),
-            'recordsFiltered' => $this->trkastravel->countFiltered($where),
-            'data'            => $data,
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->trkastravel->countAll($where),
+            $this->trkastravel->countFiltered($where)
+        );
     }
 }

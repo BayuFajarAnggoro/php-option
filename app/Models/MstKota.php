@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Http\Request;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKota extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstkota';
     protected $primaryKey = 'IDKota';
@@ -29,25 +31,21 @@ class MstKota extends Model
 
     private $IDKota = null;
 
-
-    public static function generateIDKota()
+    public function generateID()
     {
         $today  = date('Ymd');
         $prefix = 'KOT-' . $today . '-';
 
-        $last = self::where('IDKota', 'like', $prefix . '%')
-            ->orderBy('IDKota', 'desc')
-            ->first();
-
-        if (!$last) {
-            return $prefix . '0001';
-        }
-
-        $lastSeq = substr($last->IDKota, -4);
-        $newSeq  = str_pad(((int) $lastSeq) + 1, 4, '0', STR_PAD_LEFT);
-
-        return $prefix . $newSeq;
+        return $this->generateSequentialId([
+            'column' => 'IDKota',
+            'prefix' => $prefix,
+            'pad'    => 4,
+            'scope'  => function ($q) use ($prefix) {
+                $q->where('IDKota', 'like', $prefix . '%');
+            }
+        ]);
     }
+
 
     public static function findByID($id)
     {
@@ -102,7 +100,7 @@ class MstKota extends Model
         return $query->count();
     }
 
-    private static function datatablesQuery(Request $request)
+    private function getDatatablesQuery(Request $request)
     {
         $query = self::query();
 
@@ -132,21 +130,9 @@ class MstKota extends Model
         return $query;
     }
 
-    public static function getDatatables(Request $request)
+    public function countFiltered(Request $request)
     {
-        $query = self::datatablesQuery($request);
-
-        if ($request->length != -1) {
-            $query->offset($request->start)
-                ->limit($request->length);
-        }
-
-        return $query->get();
-    }
-
-    public static function countFiltered(Request $request)
-    {
-        return self::datatablesQuery($request)->count();
+        return $this->getDatatablesQuery($request)->count();
     }
 
     public static function countAllDatatables()

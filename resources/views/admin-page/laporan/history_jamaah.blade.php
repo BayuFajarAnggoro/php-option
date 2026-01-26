@@ -268,6 +268,7 @@
             function filter() {
                 let url =
                     `{{ url('admin/Laporan/get_history_jamaah') }}?prov=${IDProv}&kab=${IDKab}&cb=${IDCabang}&agen=${IDAgen}&paket=${IDPaket}&trv=${IDTravel}`;
+                    console.log(url);
                 table.ajax.url(url).load();
             }
 

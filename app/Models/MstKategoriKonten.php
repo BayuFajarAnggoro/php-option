@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstKategoriKonten extends Model
 {
-    use HasFactory , HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstkategorikonten';
     protected $primaryKey = 'IDKatKonten';
@@ -44,23 +46,22 @@ class MstKategoriKonten extends Model
         return $this;
     }
 
-    public function generateIDKatKonten()
+
+    public function generateID()
     {
-        $today = date('Ymd');
+        $today  = date('Ymd');
         $prefix = 'KAT-' . $today . '-';
 
-        $last = DB::table($this->table)
-            ->where('IDKatKonten', 'like', $prefix . '%')
-            ->orderBy('IDKatKonten', 'desc')
-            ->value('IDKatKonten');
-
-        if (!$last) {
-            return $prefix . '0001';
-        }
-
-        $seq = substr($last, -4);
-        return $prefix . str_pad(((int)$seq) + 1, 4, '0', STR_PAD_LEFT);
+        return $this->generateSequentialId([
+            'column' => 'IDKatKonten',
+            'prefix' => $prefix,
+            'pad'    => 4,
+            'scope'  => function ($q) use ($prefix) {
+                $q->where('IDKatKonten', 'like', $prefix . '%');
+            }
+        ]);
     }
+
 
     public function findOne()
     {
@@ -110,9 +111,9 @@ class MstKategoriKonten extends Model
     private function getDatatablesQuery()
     {
 
-          $query = self::query();
+        $query = self::query();
 
-           if ($this->getJenisKonten()) {
+        if ($this->getJenisKonten()) {
             $query->where('JenisKonten', $this->getJenisKonten());
         }
 
@@ -136,19 +137,6 @@ class MstKategoriKonten extends Model
         }
 
         return $query;
-    }
-
-    public function getDatatables()
-    {
-        $query = $this->getDatatablesQuery();
-
-        if (request('length') != -1) {
-            $query->offset(request('start'))
-                ->limit(request('length'));
-        }
-
-        Log::info($query->get());
-        return $query->get();
     }
 
     public function countFiltered()

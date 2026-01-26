@@ -7,11 +7,12 @@ use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
 use App\Models\MstKategoriKonten;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\Auth;
 
 class KatarticleController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
     protected string $jenisKonten = 'ARTIKEL';
     protected $katKonten;
     protected $serverLog;
@@ -99,7 +100,7 @@ class KatarticleController extends Controller
             ]);
         }
 
-        $newID = $this->katKonten->generateIDKatKonten();
+        $newID = $this->katKonten->generateID();
         $data['IDKatKonten'] = $newID;
 
         MstKategoriKonten::create($data);
@@ -178,24 +179,15 @@ class KatarticleController extends Controller
     public function get(Request $request)
     {
 
-
         $list = $this->katKonten
             ->setJenisKonten($this->jenisKonten)
             ->getDatatables();
 
-        $data = [];
-        $no = $request->post('start');
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => $request->post('draw'),
-            'recordsTotal' => $this->katKonten->countAllDatatables(),
-            'recordsFiltered' => $this->katKonten->countFiltered(),
-            'data' => $data
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->katKonten->countAllDatatables(),
+            $this->katKonten->countFiltered()
+        );
     }
 }

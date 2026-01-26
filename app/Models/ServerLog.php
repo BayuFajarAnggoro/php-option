@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasSequentialId;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ServerLog extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSequentialId;
 
     protected $table = 'serverlog';
     protected $primaryKey = 'LogID';
@@ -25,27 +26,13 @@ class ServerLog extends Model
         'JenisTransaksi',
     ];
 
-    public function generateID()
+     public function generateID()
     {
-        $ID = 'LogID';
-        $table = 'serverlog';
-
-        $lastRow = DB::table($table)
-            ->select(DB::raw("MAX($ID) as $ID"))
-            ->whereDate('DateTimeLog', date('Y-m-d'))
-            ->first();
-
-        $lastID = $lastRow->$ID ?? null;
-
-        if (!$lastID) {
-            return 'LOG-' . date('Ymd') . '-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newLastDigit = str_pad(((int) $lastDigit + 1), 7, '0', STR_PAD_LEFT);
-        $newID = substr_replace($lastID, $newLastDigit, -7);
-
-        return $newID;
+        return $this->generateSequentialId([
+            'column' => 'LogID',
+            'prefix' => 'LOG-',
+            'pad'    => 7,
+        ]);
     }
 
     public function insertLog($NoTransaksi, $Action, $JenisTransaksi)

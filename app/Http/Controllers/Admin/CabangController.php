@@ -5,15 +5,16 @@ namespace App\Http\Controllers\Admin;
 use Carbon\Carbon;
 use App\Models\Lokasi;
 use App\Models\MstCabang;
+use App\Models\ServerLog;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
+use App\Traits\DatatablesResponse;
 use App\Http\Controllers\Controller;
-use App\Models\ServerLog;
 use Illuminate\Support\Facades\Auth;
 
 class CabangController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
     public function __construct(
         protected Lokasi $Lokasi,
@@ -197,20 +198,11 @@ class CabangController extends Controller
     {
         $list = $this->MstCabang->getDatatables();
 
-        $data = [];
-        $no = $request->start;
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw'            => (int) $request->draw,
-            'recordsTotal'    => $this->MstCabang->countAll(),
-            'recordsFiltered' => $this->MstCabang->countFiltered(),
-            'data'            => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstCabang->countAll(),
+            $this->MstCabang->countFiltered()
+        );
     }
 }

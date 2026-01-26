@@ -16,6 +16,7 @@ use App\Http\Controllers\MobileApi\AgenController;
 use App\Http\Controllers\MobileApi\CabangController;
 use App\Http\Controllers\MobileApi\SettingController;
 use App\Http\Controllers\MobileApi\VoucherController;
+use App\Http\Controllers\MobileApi\MeetController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -60,8 +61,10 @@ Route::prefix('paket')->group(function () {
     Route::get('history-agen/{IDTravel}', [PaketController::class, 'historyAgen']);
     Route::get('katalog', [PaketController::class, 'katalog']);
     Route::get('detail/{IDTravel}/{IDPaket}', [PaketController::class, 'detail']);
-    Route::get('hotel/{IDTravel}/{IDPaket}', [PaketController::class, 'hotel']);
-    Route::get('testimoni/{IDTravel}/{IDPaket}', [PaketController::class, 'testimoni']);
+    Route::get('hotel', [PaketController::class, 'hotel']);
+    Route::get('testimoni', [PaketController::class, 'testimoni']);
+    Route::get('filter-options', [PaketController::class, 'filterOptions']);
+    Route::get('filter', [PaketController::class, 'filter']);
 });
 
 // Jamaah Routes
@@ -149,4 +152,16 @@ Route::prefix('voucher')->group(function () {
     Route::get('balance/{IDPerson}', [VoucherController::class, 'balance']);
     Route::post('create', [VoucherController::class, 'store']);
     Route::put('claim/{IDVoucher}', [VoucherController::class, 'claim']);
+});
+
+Route::prefix('meet')->group(function () {
+    Route::get('list', [MeetController::class, 'list']);
+    Route::get('detail', [MeetController::class, 'detail']);
+    Route::post('create', [MeetController::class, 'create']);
+    Route::put('update', [MeetController::class, 'update']);
+    Route::delete('delete', [MeetController::class, 'delete']);
+    Route::post('join', [MeetController::class, 'join']);
+    Route::post('leave', [MeetController::class, 'leave']);
+    Route::get('participants', [MeetController::class, 'participants']);
+    Route::get('check-leader-joined', [MeetController::class, 'checkLeaderJoined']);
 });

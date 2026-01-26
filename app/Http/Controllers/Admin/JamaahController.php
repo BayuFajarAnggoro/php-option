@@ -11,12 +11,14 @@ use App\Models\AgenTravel;
 use App\Models\JamaahPaket;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
+use App\Traits\DatatablesResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class JamaahController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
     protected $IDTravel;
     protected $lokasi;
@@ -180,7 +182,7 @@ class JamaahController extends Controller
             $jamaah['LastModified'] = now();
 
             if ($request->Password) {
-                $jamaah['Password'] = md5($request->Password);
+                $jamaah['Password'] = Hash::make($request->Password);
             }
 
             $jamaah_paket = [
@@ -195,7 +197,7 @@ class JamaahController extends Controller
                 'InfoSisaTagihan' => $this->getInfoTagihan($request->IDPaket, $request->JumlahTrip)
             ];
 
-            MstPerson::where('IDPerson', $IDPerson)->update($jamaah);
+            $this->MstPerson->where('IDPerson', $IDPerson)->update($jamaah);
             $this->serverLog->insertLog($IDPerson, 'Edit', 'Jamaah');
 
             JamaahPaket::where('IDPerson', $IDPerson)
@@ -211,7 +213,7 @@ class JamaahController extends Controller
         }
 
         if ($request->Email) {
-            if (MstPerson::where('Email', $request->Email)->exists()) {
+            if ($this->MstPerson->where('Email', $request->Email)->exists()) {
                 return response()->json([
                     'status' => false,
                     'message' => 'Email sudah digunakan'
@@ -219,7 +221,7 @@ class JamaahController extends Controller
             }
         }
 
-        if (MstPerson::where('NoHP', $request->NoHP)->exists()) {
+        if ($this->MstPerson->where('NoHP', $request->NoHP)->exists()) {
             return response()->json([
                 'status' => false,
                 'message' => 'No HP sudah digunakan'
@@ -244,12 +246,12 @@ class JamaahController extends Controller
             $jamaah['FotoProfil'] = $upload;
         }
 
-        $jamaah['IDPerson'] = MstPerson::generateIDPerson();
+        $jamaah['IDPerson'] = $this->MstPerson->generateID();
         $jamaah['IsAktif'] = 1;
         $jamaah['IsVerified'] = 1;
         $jamaah['Tgl_Register'] = now();
         $jamaah['StatusPerson'] = 'Jamaah';
-        $jamaah['Password'] = md5($request->Password);
+        $jamaah['Password'] = Hash::make($request->Password);
 
         $jamaah_paket = [
             'IDPaket' => $request->IDPaket,
@@ -265,7 +267,7 @@ class JamaahController extends Controller
             'InfoTagihan' => $this->getInfoTagihan($request->IDPaket, $request->JumlahTrip)
         ];
 
-        MstPerson::create($jamaah);
+        $this->MstPerson->create($jamaah);
         JamaahPaket::create($jamaah_paket);
         $this->serverLog->insertLog($jamaah['IDPerson'], 'Tambah', 'Jamaah');
 
@@ -304,7 +306,7 @@ class JamaahController extends Controller
         $isAktif = $request->isaktif;
 
         if ($isAktif == 1) {
-            MstPerson::where('IDPerson', $id)->update([
+            $this->MstPerson->where('IDPerson', $id)->update([
                 'IsAktif' => 0
             ]);
 
@@ -316,7 +318,7 @@ class JamaahController extends Controller
             ]);
         }
 
-        MstPerson::where('IDPerson', $id)->update([
+        $this->MstPerson->where('IDPerson', $id)->update([
             'IsAktif' => 1
         ]);
 
@@ -356,23 +358,13 @@ class JamaahController extends Controller
             'whereDate' => ['mstpaket.TglBerangkat', '>', date('Y-m-d')],
         ];
 
-
         $list = $this->jamaahPaket->get_datatables($where);
 
-        $data = [];
-        $no = $request->start;
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => intval($request->draw),
-            'recordsTotal' => $this->jamaahPaket->count_all($where),
-            'recordsFiltered' => $this->jamaahPaket->count_filtered($where),
-            'data' => $data
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->jamaahPaket->count_all(),
+            $this->jamaahPaket->count_filtered($where)
+        );
     }
 }

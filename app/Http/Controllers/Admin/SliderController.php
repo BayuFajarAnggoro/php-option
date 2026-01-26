@@ -8,11 +8,13 @@ use App\Models\ServerLog;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 
 class SliderController extends Controller
 {
 
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
+
     private $JenisKonten;
     protected $banner;
     protected $konten;
@@ -103,7 +105,7 @@ class SliderController extends Controller
                 'redirect' => url('admin/Slider')
             ]);
         } else {
-            $insertData['IDKonten'] = MstKonten::generateIDKonten();
+            $insertData['IDKonten'] = MstKonten::generateID();
             $insertData['IsAktif'] = 1;
             $insertData['TanggalKonten'] = now();
 
@@ -189,19 +191,11 @@ class SliderController extends Controller
             ->setJenisKonten($this->JenisKonten)
             ->get_datatables();
 
-        $data = [];
-        $no = $request->post('start');
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => $request->post('draw'),
-            'recordsTotal' => $this->konten->count_all_datatables(),
-            'recordsFiltered' => $this->konten->count_filtered(),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->konten->count_all_datatables(),
+            $this->konten->count_filtered()
+        );
     }
 }

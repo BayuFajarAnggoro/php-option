@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class SistemSetting extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatablesPagination;
 
     const KODE_BIAYA_TRIP = 1;
     const KODE_VOUCHER_REFERRAL = 4;
@@ -46,7 +47,7 @@ class SistemSetting extends Model
             ->get();
     }
 
-    protected function datatablesQuery(Request $request)
+    protected function getDatatablesQuery(Request $request)
     {
         $query = DB::table($this->table);
 
@@ -70,21 +71,9 @@ class SistemSetting extends Model
         return $query;
     }
 
-    public function getDatatables(Request $request)
-    {
-        $query = $this->datatablesQuery($request);
-
-        if ($request->input('length') != -1) {
-            $query->offset($request->input('start'))
-                ->limit($request->input('length'));
-        }
-
-        return $query->get();
-    }
-
     public function countFiltered(Request $request)
     {
-        return $this->datatablesQuery($request)->count();
+        return $this->getDatatablesQuery($request)->count();
     }
 
     public function countAll()

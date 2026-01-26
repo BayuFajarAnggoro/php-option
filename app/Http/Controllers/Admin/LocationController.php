@@ -9,10 +9,11 @@ use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
 use App\Models\MstKategoriKonten;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 
 class LocationController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
     private string $JenisKonten = 'LOKASI';
 
@@ -115,7 +116,7 @@ class LocationController extends Controller
             );
         }
 
-        $konten['IDKonten'] = $this->konten->generateIDKonten();
+        $konten['IDKonten'] = $this->konten->generateID();
         $result = $this->konten->create($konten);
 
         return response()->json([
@@ -233,20 +234,11 @@ class LocationController extends Controller
             ->setJenisKonten($this->JenisKonten)
             ->get_datatables($request);
 
-        $data = [];
-        $no = (int) $request->input('start', 0);
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw' => (int) $request->input('draw'),
-            'recordsTotal' => $this->konten->count_all_datatables(),
-            'recordsFiltered' => $this->konten->count_filtered(),
-            'data' => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->konten->count_all_datatables(),
+            $this->konten->count_filtered()
+        );
     }
 }

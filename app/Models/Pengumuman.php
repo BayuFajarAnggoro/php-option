@@ -4,12 +4,13 @@ namespace App\Models;
 
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Pengumuman extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasDatatablesPagination;
 
     protected $table = 'pengumuman';
     protected $primaryKey = 'IDPengumuman';
@@ -137,7 +138,7 @@ class Pengumuman extends Model
         return $query->count();
     }
 
-    private function datatablesQuery($where)
+    private function getDatatablesQuery($where)
     {
         $query = DB::table('pengumuman')
             ->selectRaw('
@@ -169,21 +170,9 @@ class Pengumuman extends Model
         return $query;
     }
 
-    public function get_datatables($where = [])
-    {
-        $query = $this->datatablesQuery($where);
-
-        if (request('length') != -1) {
-            $query->limit(request('length'))
-                ->offset(request('start'));
-        }
-
-        return $query->get();
-    }
-
     public function count_filtered($where)
     {
-        return $this->datatablesQuery($where)->count();
+        return $this->getDatatablesQuery($where)->count();
     }
 
     public function setIDPerson($val)

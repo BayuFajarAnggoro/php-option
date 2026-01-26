@@ -31,7 +31,7 @@ class HotelPaket extends Model
     {
         return self::where('IDTravel', $IDTravel)
             ->where('IDPaket', $IDPaket)
-            ->orderBy('NoUrut', 'ASC')
+            ->orderBy('TglMasuk', 'ASC')
             ->get()
             ->toArray();
     }

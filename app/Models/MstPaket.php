@@ -6,12 +6,14 @@ use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstPaket extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstpaket';
     protected $primaryKey = 'IDPaket';
@@ -375,6 +377,39 @@ class MstPaket extends Model
     //     return $query;
     // }
 
+     private function getDatatablesQuery($where)
+    {
+        $query = DB::table('mstpaket')
+            ->join('msttravel', 'msttravel.IDTravel', '=', 'mstpaket.IDTravel')
+            ->select('mstpaket.*', 'msttravel.NamaTravel')
+            ->where($where);
+
+        // SEARCH
+        if (!empty(request('search.value'))) {
+            $search = request('search.value');
+            $query->where(function ($q) use ($search) {
+                foreach ($this->column_search_monitor as $column) {
+                    $q->orWhere($column, 'LIKE', "%{$search}%");
+                }
+            });
+        }
+
+        // ORDER
+        if (request()->has('order')) {
+            $orderCol = $this->column_order_monitor[request('order.0.column')];
+            $orderDir = request('order.0.dir');
+            if ($orderCol) {
+                $query->orderBy($orderCol, $orderDir);
+            }
+        } else {
+            foreach ($this->order_monitor as $col => $dir) {
+                $query->orderBy($col, $dir);
+            }
+        }
+
+        return $query;
+    }
+
     private static function _get_datatables_query()
     {
         $query = DB::table('mstpaket')
@@ -424,20 +459,6 @@ class MstPaket extends Model
         return $query;
     }
 
-
-    public static function get_datatables()
-    {
-        $query = self::_get_datatables_query();
-
-        if (request('length') != -1) {
-            $query->limit(request('length'))
-                ->offset(request('start'));
-        }
-
-
-        return $query->get();
-    }
-
     public static function count_filtered()
     {
         $query = self::_get_datatables_query();
@@ -449,23 +470,13 @@ class MstPaket extends Model
         return DB::table('mstpaket')->count();
     }
 
-    public static function generateID()
+     public function generateID()
     {
-        $ID = 'IDPaket';
-
-        $lastRow = DB::table((new static)->getTable())
-            ->selectRaw("MAX($ID) AS $ID")
-            ->first();
-
-        $lastID = $lastRow->$ID;
-
-        if (!$lastID) {
-            return 'PKT-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newLastDigit = str_pad(((int)$lastDigit) + 1, 7, '0', STR_PAD_LEFT);
-        return substr_replace($lastID, $newLastDigit, -7);
+        return $this->generateSequentialId([
+            'column' => 'IDPaket',
+            'prefix' => 'PKT-',
+            'pad'    => 7,
+        ]);
     }
 
     public static function _getLatestPaket($limit, $where)
@@ -777,59 +788,13 @@ class MstPaket extends Model
     }
 
     // Fungsi Datatables Query
-    private function getDatatablesQueryMonitor($where)
-    {
-        $query = DB::table('mstpaket')
-            ->join('msttravel', 'msttravel.IDTravel', '=', 'mstpaket.IDTravel')
-            ->select('mstpaket.*', 'msttravel.NamaTravel')
-            ->where($where);
 
-        // SEARCH
-        if (!empty(request('search.value'))) {
-            $search = request('search.value');
-            $query->where(function ($q) use ($search) {
-                foreach ($this->column_search_monitor as $column) {
-                    $q->orWhere($column, 'LIKE', "%{$search}%");
-                }
-            });
-        }
-
-        // ORDER
-        if (request()->has('order')) {
-            $orderCol = $this->column_order_monitor[request('order.0.column')];
-            $orderDir = request('order.0.dir');
-            if ($orderCol) {
-                $query->orderBy($orderCol, $orderDir);
-            }
-        } else {
-            foreach ($this->order_monitor as $col => $dir) {
-                $query->orderBy($col, $dir);
-            }
-        }
-
-        return $query;
-    }
-
-    // Mendapatkan data untuk Datatables
-    public function getDatatablesMonitor($where)
-    {
-        $query = $this->getDatatablesQueryMonitor($where);
-
-        if (request()->post('length') != -1 && request()->post('length') !== null) {
-            $query->offset(request('start'))
-                ->limit(request('length'));
-        }
-        // Log::error(request()->post('start'));
-        // Log::error(request()->post('length'));
-
-        return $query->get();
-    }
 
     // Hitung data terfilter
     public function countFilteredMonitor($where)
     {
-        Log::error($this->getDatatablesQueryMonitor($where)->count());
-        return $this->getDatatablesQueryMonitor($where)->count();
+        Log::error($this->getDatatablesQuery($where)->count());
+        return $this->getDatatablesQuery($where)->count();
     }
 
     // Hitung semua data

@@ -5,19 +5,21 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Lokasi;
 use App\Models\MstPaket;
 use App\Models\MstPerson;
+use App\Models\ServerLog;
 use App\Models\AgenTravel;
 use Illuminate\Http\Request;
 use App\Traits\UploadFileTrait;
 use App\Exceptions\UserException;
+use App\Traits\DatatablesResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Models\ServerLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AgenController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
     protected $IDTravel;
 
     public function __construct(
@@ -40,7 +42,7 @@ class AgenController extends Controller
 
     public function tambah()
     {
-        $jamaah = MstPerson::where('IsAktif', 1)->get();
+        $jamaah = $this->MstPerson->where('IsAktif', 1)->get();
 
         return view('admin-page.agen.tambah', [
             'menu'   => 'Manajemen Agen',
@@ -73,7 +75,7 @@ class AgenController extends Controller
     {
         $id = base64_decode($request->query('id'));
 
-        $agen = MstPerson::where('IDPerson', $id)->firstOrFail();
+        $agen = $this->MstPerson->where('IDPerson', $id)->firstOrFail();
 
         return view('admin-page.agen.tambah', [
             'menu'   => 'Manajemen Agen',
@@ -172,7 +174,7 @@ class AgenController extends Controller
 
                 $jamaah['StatusPerson'] = 'Agen';
 
-                MstPerson::where('IDPerson', $IDPerson)->update($jamaah);
+                $this->MstPerson->where('IDPerson', $IDPerson)->update($jamaah);
 
                 $agentravel['IDPerson'] = $IDPerson;
                 $agentravel['IsAktif'] = 1;
@@ -207,10 +209,10 @@ class AgenController extends Controller
                 }
 
                 if ($request->Password) {
-                    $jamaah['Password'] = md5($request->Password);
+                    $jamaah['Password'] = Hash::make($request->Password);
                 }
 
-                MstPerson::where('IDPerson', $IDPerson)->update($jamaah);
+                $this->MstPerson->where('IDPerson', $IDPerson)->update($jamaah);
 
                 AgenTravel::where('IDPerson', $IDPerson)
                     ->where('IDTravel', $IDTravel)
@@ -221,12 +223,12 @@ class AgenController extends Controller
                 $aksi = 'edit';
             } else {
 
-                $cekEmail = MstPerson::where('Email', $request->Email)->exists();
+                $cekEmail = $this->MstPerson->where('Email', $request->Email)->exists();
                 if ($cekEmail) {
                     throw new UserException('Email sudah digunakan');
                 }
 
-                $cekNoHP = MstPerson::where('NoHP', $request->NoHP)->exists();
+                $cekNoHP = $this->MstPerson->where('NoHP', $request->NoHP)->exists();
                 if ($cekNoHP) {
                     throw new UserException('No HP sudah digunakan');
                 }
@@ -249,8 +251,8 @@ class AgenController extends Controller
                     );
                 }
 
-                $jamaah['IDPerson']     = MstPerson::generateIDPerson();
-                $jamaah['Password']     = md5($request->Password);
+                $jamaah['IDPerson']     = $this->MstPerson->generateID();
+                $jamaah['Password']     = Hash::make($request->Password);
                 $jamaah['IsAktif']      = 1;
                 $jamaah['IsVerified']   = 1;
                 $jamaah['Tgl_Register'] = now();
@@ -260,7 +262,7 @@ class AgenController extends Controller
                 $agentravel['IsAktif']       = 1;
                 $agentravel['TglMulaiAgen']  = now()->toDateString();
 
-                MstPerson::create($jamaah);
+                $this->MstPerson->create($jamaah);
                 AgenTravel::create($agentravel);
 
                 $this->ServerLog->insertLog($jamaah['IDPerson'], 'Tambah', 'Agen Travel');
@@ -380,20 +382,11 @@ class AgenController extends Controller
         // Pagination
         $list = $this->AgenTravel->get_datatables();
 
-        $data = [];
-        $no = $start;
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            'draw'            => $draw,
-            'recordsTotal'    => $this->AgenTravel->count_all(),
-            'recordsFiltered' => $this->AgenTravel->count_filtered(),
-            'data'            => $data
-        ]);
+         return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->AgenTravel->count_all(),
+            $this->AgenTravel->count_filtered()
+        );
     }
 }

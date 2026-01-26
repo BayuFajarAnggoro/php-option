@@ -5,12 +5,13 @@ namespace App\Models;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class JamaahPaket extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams, HasDatatablesPagination;
 
     protected $table = 'jamaahpaket';
     // protected $primaryKey = null; // karena composite key
@@ -433,7 +434,7 @@ class JamaahPaket extends Model
     }
 
 
-    private function _get_datatables_query($where)
+    private function getDatatablesQuery($where)
     {
         $whereDate = false;
         if (isset($where['whereDate'])) {
@@ -501,20 +502,9 @@ class JamaahPaket extends Model
         return $query;
     }
 
-    public function get_datatables($where)
-    {
-        $query = $this->_get_datatables_query($where);
-
-        if ($_POST['length'] != -1) {
-            $query->limit($_POST['length'])->offset($_POST['start']);
-        }
-
-        return $query->get()->toArray();
-    }
-
     public function count_filtered($where)
     {
-        return $this->_get_datatables_query($where)->count();
+        return $this->getDatatablesQuery($where)->count();
     }
 
     public function count_all()

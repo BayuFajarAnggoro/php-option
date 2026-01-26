@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstCabang extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstcabang';
     // protected $primaryKey = 'IDCabang';
@@ -74,20 +76,6 @@ class MstCabang extends Model
         return $query;
     }
 
-    public function getDatatables()
-    {
-        $query = $this->getDatatablesQuery();
-
-        $length = $_POST['length'] ?? 10;
-        $start  = $_POST['start'] ?? 0;
-
-        if ($length != -1) {
-            $query->limit($length)->offset($start);
-        }
-
-        return $query->get()->toArray();
-    }
-
     public function countFiltered()
     {
         $query = $this->getDatatablesQuery();
@@ -133,28 +121,12 @@ class MstCabang extends Model
             ->toArray();
     }
 
-
-
-
-
-    public function generateID(): string
+     public function generateID()
     {
-        $ID = 'IDCabang';
-
-        $lastRow = DB::table($this->table)
-            ->selectRaw("MAX($ID) as max_id")
-            ->first();
-
-        $lastID = $lastRow->max_id;
-
-        if (!$lastID) {
-            return 'CBG-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newLastDigit = str_pad((int)$lastDigit + 1, 7, '0', STR_PAD_LEFT);
-        $newID = substr_replace($lastID, $newLastDigit, -7);
-
-        return $newID;
+        return $this->generateSequentialId([
+            'column' => 'IDCabang',
+            'prefix' => 'CBG-',
+            'pad'    => 7,
+        ]);
     }
 }

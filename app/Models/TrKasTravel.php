@@ -5,12 +5,13 @@ namespace App\Models;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Traits\HasDatatablesPagination;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class TrKasTravel extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatablesPagination;
 
     protected $table = 'trkastravel';
     // protected $primaryKey = 'NoTransaksi';
@@ -62,7 +63,7 @@ class TrKasTravel extends Model
         'trkastravel.NoTransaksi' => 'asc'
     ];
 
-    public function generateID(): string
+    public function generateIDTrx(): string
     {
         $strDate = date('Ymd');
 
@@ -175,16 +176,6 @@ class TrKasTravel extends Model
         }
 
         return $query;
-    }
-
-
-    public function getDatatables(array $where)
-    {
-
-        return $this->getDatatablesQuery($where)
-            ->offset(request('start'))
-            ->limit(request('length'))
-            ->get();
     }
 
     public function countFiltered(array $where)

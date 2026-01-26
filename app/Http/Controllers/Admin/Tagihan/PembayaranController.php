@@ -20,8 +20,6 @@ class PembayaranController extends Controller
         $this->IDTravel = Auth::user()->IDTravel;
     }
 
-
-
     public function index(Request $request)
     {
         $invoice = base64_decode($request->query('inv'));

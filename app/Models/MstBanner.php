@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstBanner extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'mstbanner';
     protected $primaryKey = 'KodeBanner';
@@ -39,7 +41,7 @@ class MstBanner extends Model
         'KodeBanner' => 'asc'
     ];
 
-    private function datatablesQuery()
+    private function getDatatablesQuery()
     {
         $query = self::query();
 
@@ -64,21 +66,9 @@ class MstBanner extends Model
         return $query;
     }
 
-    public function getDatatables()
-    {
-        $query = $this->datatablesQuery();
-
-        if (request('length') != -1) {
-            $query->offset(request('start'))
-                ->limit(request('length'));
-        }
-
-        return $query->get();
-    }
-
     public function countFiltered()
     {
-        return $this->datatablesQuery()->count();
+        return $this->getDatatablesQuery()->count();
     }
 
     public function countAll()
@@ -86,18 +76,13 @@ class MstBanner extends Model
         return self::count();
     }
 
-    public function generateID()
+     public function generateID()
     {
-        $lastID = self::max('KodeBanner');
-
-        if (!$lastID) {
-            return 'BNR-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newDigit = str_pad(((int)$lastDigit) + 1, 7, '0', STR_PAD_LEFT);
-
-        return substr_replace($lastID, $newDigit, -7);
+        return $this->generateSequentialId([
+            'column' => 'KodeBanner',
+            'prefix' => 'BNR-',
+            'pad'    => 7,
+        ]);
     }
 
 }

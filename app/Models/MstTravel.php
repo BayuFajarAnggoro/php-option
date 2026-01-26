@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Http\Request;
 use App\Traits\HasDatatableParams;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasDatatablesPagination;
+use App\Traits\HasSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MstTravel extends Model
 {
-    use HasFactory, HasDatatableParams;
+    use HasFactory, HasDatatableParams ,HasDatatablesPagination, HasSequentialId;
 
     protected $table = 'msttravel';
     protected $primaryKey = 'IDTravel';
@@ -171,7 +173,7 @@ class MstTravel extends Model
 
 
 
-    private function datatablesQuery(Request $request)
+    private function getDatatablesQuery(Request $request)
     {
         $query = DB::table($this->table);
 
@@ -200,24 +202,10 @@ class MstTravel extends Model
         return $query;
     }
 
-    public function get_datatables(Request $request)
-    {
-        $query = $this->datatablesQuery($request);
-
-        $start = intval($request->input('start', 0));
-        $length = intval($request->input('length', 10)); // default 10
-
-        if ($length > 0) {
-            $query->skip($start)->take($length); // aman untuk MySQL
-        }
-
-        return $query->get();
-    }
-
 
     public function count_filtered(Request $request)
     {
-        return $this->datatablesQuery($request)->count();
+        return $this->getDatatablesQuery($request)->count();
     }
 
     public function count_all()
@@ -225,18 +213,12 @@ class MstTravel extends Model
         return DB::table($this->table)->count();
     }
 
-    public function generateID()
+     public function generateID()
     {
-        $lastID = DB::table($this->table)
-            ->max('IDTravel');
-
-        if (!$lastID) {
-            return 'TRV-0000001';
-        }
-
-        $lastDigit = substr($lastID, -7);
-        $newDigit = str_pad(((int)$lastDigit) + 1, 7, '0', STR_PAD_LEFT);
-
-        return substr_replace($lastID, $newDigit, -7);
+        return $this->generateSequentialId([
+            'column' => 'IDTravel',
+            'prefix' => 'TRV-',
+            'pad'    => 7,
+        ]);
     }
 }

@@ -6,13 +6,17 @@ use App\Models\MstMaskapai;
 use App\Models\ServerLog;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Traits\DatatablesResponse;
 use App\Traits\UploadFileTrait;
 
 class MaskapaiController extends Controller
 {
-    use UploadFileTrait;
+    use UploadFileTrait, DatatablesResponse;
 
-    public function __construct() {}
+    public function __construct(
+        protected MstMaskapai $MstMaskapai,
+        protected ServerLog $ServerLog
+    ) {}
 
     public function index()
     {
@@ -32,7 +36,7 @@ class MaskapaiController extends Controller
     {
         $IDMaskapai = base64_decode($request->id);
 
-        $dataMaskapai = MstMaskapai::where('id_maskapai', $IDMaskapai)->first();
+        $dataMaskapai = $this->MstMaskapai->where('id_maskapai', $IDMaskapai)->first();
 
         return view('admin-page.maskapai.tambah', [
             'menu' => 'Data Maskapai',
@@ -48,11 +52,11 @@ class MaskapaiController extends Controller
         $id      = $request->id;
 
         if ($isAktif == 1) {
-            MstMaskapai::where('id_maskapai', $id)->update([
+            $this->MstMaskapai->where('id_maskapai', $id)->update([
                 'isactive' => 0
             ]);
 
-            (new ServerLog)->insertLog($id, 'Nonaktifkan', 'Data Maskapai');
+            $this->ServerLog->insertLog($id, 'Nonaktifkan', 'Data Maskapai');
 
             return response()->json([
                 'status'  => true,
@@ -60,11 +64,11 @@ class MaskapaiController extends Controller
             ]);
         }
 
-        MstMaskapai::where('id_maskapai', $id)->update([
+        $this->MstMaskapai->where('id_maskapai', $id)->update([
             'isactive' => 1
         ]);
 
-        (new ServerLog)->insertLog($id, 'Aktifkan', 'Data Maskapai');
+        $this->ServerLog->insertLog($id, 'Aktifkan', 'Data Maskapai');
 
         return response()->json([
             'status'  => true,
@@ -77,7 +81,7 @@ class MaskapaiController extends Controller
         try {
             $id = $request->id;
 
-            $maskapai = MstMaskapai::where('id_maskapai', $id)->first();
+            $maskapai = $this->MstMaskapai->where('id_maskapai', $id)->first();
 
             if (!$maskapai) {
                 return response()->json([
@@ -86,9 +90,9 @@ class MaskapaiController extends Controller
                 ]);
             }
 
-            MstMaskapai::where('id_maskapai', $id)->delete();
+            $this->MstMaskapai->where('id_maskapai', $id)->delete();
 
-            (new ServerLog)->insertLog($id, 'Hapus', 'Data maskapai');
+            $this->ServerLog->insertLog($id, 'Hapus', 'Data maskapai');
 
             return response()->json([
                 'status'  => true,
@@ -104,25 +108,14 @@ class MaskapaiController extends Controller
 
     public function get(Request $request)
     {
-        $start = $request->start ?? 0;
+        $list = $this->MstMaskapai->getDatatables($request);
 
-        $list = MstMaskapai::getDatatables($request);
-
-        $data = [];
-        $no   = $start;
-
-        foreach ($list as $row) {
-            $no++;
-            $row->No = $no;
-            $data[] = $row;
-        }
-
-        return response()->json([
-            "draw"            => intval($request->draw),
-            "recordsTotal"    => MstMaskapai::countAllDatatables(),
-            "recordsFiltered" => MstMaskapai::countFiltered($request),
-            "data"            => $data,
-        ]);
+        return $this->datatablesResponse(
+            $request,
+            $list,
+            $this->MstMaskapai->countAllDatatables(),
+            $this->MstMaskapai->countFiltered($request)
+        );
     }
 
 
@@ -164,9 +157,9 @@ class MaskapaiController extends Controller
 
         if ($IDMaskapai) {
 
-            MstMaskapai::where('id_maskapai', $IDMaskapai)->update($maskapaiData);
+            $this->MstMaskapai->where('id_maskapai', $IDMaskapai)->update($maskapaiData);
 
-            (new ServerLog)->insertLog($IDMaskapai, 'Edit', 'Data Maskapai');
+            $this->ServerLog->insertLog($IDMaskapai, 'Edit', 'Data Maskapai');
 
             return response()->json([
                 'status'   => true,
@@ -175,10 +168,10 @@ class MaskapaiController extends Controller
             ]);
         }
 
-        $result = MstMaskapai::create($maskapaiData);
+        $result = $this->MstMaskapai->create($maskapaiData);
 
         if ($result) {
-            (new ServerLog)->insertLog($result->id_maskapai, 'Tambah', 'Data Maskapai');
+            $this->ServerLog->insertLog($result->id_maskapai, 'Tambah', 'Data Maskapai');
 
             return response()->json([
                 'status'   => true,

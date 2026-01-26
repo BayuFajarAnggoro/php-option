@@ -291,4 +291,70 @@ Terima kasih...";
 
         return $this->notFound('Data testimoni tidak ditemukan');
     }
+
+    /**
+     * GET /api/paket/filter-options
+     * Get all filter options for paket (dropdown & checkbox data)
+     */
+    public function filterOptions(): JsonResponse
+    {
+        $result = Paket::getFilterOptions();
+
+        return $this->success($result);
+    }
+
+    /**
+     * GET /api/paket/filter
+     * Get filtered paket data
+     */
+    public function filter(Request $request): JsonResponse
+    {
+        $page = (int) ($request->query('page') ?? 0);
+        $limit = (int) ($request->query('limit') ?? 10);
+
+        // Get filter parameters
+        $IDTravel = $this->sanitize($request->query('IDTravel'));
+        $namaPaket = $this->sanitize($request->query('nama_paket'));
+        $cari = $this->sanitize($request->query('cari'));
+
+        // Kategori - bisa multiple (comma-separated)
+        $kategoriParam = $this->sanitize($request->query('kategori'));
+        $kategori = $kategoriParam ? explode(',', $kategoriParam) : null;
+
+        // Bulan keberangkatan (format: YYYY-MM)
+        $bulanKeberangkatan = $this->sanitize($request->query('bulan_keberangkatan'));
+
+        // Harga range (lte30, 30to40, gte40)
+        $hargaRange = $this->sanitize($request->query('harga_range'));
+
+        // Bandara
+        $bandaraKeberangkatan = $this->sanitize($request->query('bandara_keberangkatan'));
+        $bandaraTujuan = $this->sanitize($request->query('bandara_tujuan'));
+
+        // Durasi perjalanan
+        $durasiMin = $request->query('durasi_min') !== null ? (int) $request->query('durasi_min') : null;
+        $durasiMax = $request->query('durasi_max') !== null ? (int) $request->query('durasi_max') : null;
+
+        $result = Paket::findKatalogWithFilter(
+            $IDTravel,
+            $namaPaket,
+            $kategori,
+            $bulanKeberangkatan,
+            $hargaRange,
+            $bandaraKeberangkatan,
+            $bandaraTujuan,
+            $durasiMin,
+            $durasiMax,
+            $cari,
+            $limit,
+            $page * $limit
+        );
+
+        return response()->json([
+            'status' => true,
+            'data' => $result,
+            'page' => $page,
+            'count' => count($result),
+        ]);
+    }
 }
