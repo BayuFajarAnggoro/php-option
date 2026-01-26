@@ -55,7 +55,9 @@ Route::livewire('/katalog/detail', 'pages::landing.katalog.detail')->name('katal
 Route::livewire('/galeri', 'pages::landing.galeri')->name('galeri');
 Route::livewire('/hubungi-kami', 'pages::landing.hubungi-kami')->name('hubungi-kami');
 
-
+Route::get("test-ok", function () {
+    return "Test OK";
+});
 
 Route::get('auth/login', [AuthController::class, 'index'])->name('auth.login.page');
 Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
