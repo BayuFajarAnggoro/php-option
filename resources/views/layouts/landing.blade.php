@@ -245,11 +245,11 @@
 
         // Livewire navigation loading
         document.addEventListener('livewire:navigating', function() {
-            console.log('Navigation started...');
+            // console.log('Navigation started...');
         });
 
         document.addEventListener('livewire:navigated', function() {
-            console.log('Navigation completed!');
+            // console.log('Navigation completed!');
             window.scrollTo(0, 0);
             // untuk inisiasi ulang flowbite js, jika menggunakan livewire navigate
             if (window.initFlowbite) {
