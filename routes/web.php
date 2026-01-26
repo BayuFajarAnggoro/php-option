@@ -50,6 +50,10 @@ use App\Http\Controllers\Admin\Tagihan\TagihantravelController;
 
 // VERSI LANDING BARU
 Route::livewire('/', 'pages::landing.beranda')->name('home');
+Route::livewire('/katalog', 'pages::landing.katalog')->name('katalog');
+Route::livewire('/katalog/detail', 'pages::landing.katalog.detail')->name('katalog.detail');
+Route::livewire('/galeri', 'pages::landing.galeri')->name('galeri');
+Route::livewire('/hubungi-kami', 'pages::landing.hubungi-kami')->name('hubungi-kami');
 
 
 
