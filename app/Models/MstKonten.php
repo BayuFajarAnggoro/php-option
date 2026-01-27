@@ -65,14 +65,14 @@ class MstKonten extends Model
 
     public function generateID()
     {
-        $today  = date('Ymd');
+        $today = date('Ymd');
         $prefix = 'KTN-' . $today . '-';
 
         return $this->generateSequentialId([
             'column' => 'IDKonten',
             'prefix' => $prefix,
-            'pad'    => 4,
-            'scope'  => function ($q) use ($prefix) {
+            'pad' => 4,
+            'scope' => function ($q) use ($prefix) {
                 $q->where('IDKonten', 'like', $prefix . '%');
             }
         ]);
@@ -469,4 +469,184 @@ class MstKonten extends Model
             'total' => $total
         ];
     }
+
+
+    public static function getLandingSlider()
+    {
+        return self::where('JenisKonten', 'SLIDER')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingMemahamiTentang()
+    {
+        return self::where('JenisKonten', 'LANDING_MEMAHAMI_TENTANG')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingPeranHaromain()
+    {
+        return self::where('JenisKonten', 'LANDING_PERAN_HAROMAIN')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingPeranHaromainList()
+    {
+        return self::where('JenisKonten', 'LANDING_PERAN_HAROMAIN_LIST')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'ASC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingPeranHaromainFooter()
+    {
+        return self::where('JenisKonten', 'LANDING_PERAN_HAROMAIN_FOOTER')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingKenalLebih()
+    {
+        return self::where('JenisKonten', 'LANDING_KENAL_LEBIH')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingHaromainBersama()
+    {
+        return self::where('JenisKonten', 'LANDING_HAROMAIN_BERSAMA')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingFiturUnggulan()
+    {
+        return self::where('JenisKonten', 'LANDING_FITUR_UNGGULAN')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingFiturUnggulanList()
+    {
+        return self::where('JenisKonten', 'LANDING_FITUR_UNGGULAN_LIST')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'ASC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingSiapaYang()
+    {
+        return self::where('JenisKonten', 'LANDING_SIAPA_YANG')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingSiapaYangList()
+    {
+        return self::where('JenisKonten', 'LANDING_SIAPA_YANG_LIST')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'ASC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingKondisiPengguna()
+    {
+        return self::where('JenisKonten', 'LANDING_KONDISI_PENGGUNA')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingMitraTravelList()
+    {
+        return self::where('JenisKonten', 'LANDING_MITRA_TRAVEL_LIST')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'ASC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingTestimonial()
+    {
+        return self::where('JenisKonten', 'LANDING_TESTIMONIAL')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingTestimonialList()
+    {
+        return self::where('JenisKonten', 'LANDING_TESTIMONIAL_LIST')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'ASC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingPertanyaan()
+    {
+        return self::where('JenisKonten', 'LANDING_PERTANYAAN')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingPertanyaanList()
+    {
+        return self::where('JenisKonten', 'LANDING_PERTANYAAN_LIST')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'ASC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingActionButton()
+    {
+        return self::where('JenisKonten', 'LANDING_ACTION_BUTTON')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
+    public static function getLandingCaraMemulai()
+    {
+        return self::where('JenisKonten', 'LANDING_CARA_MEMULAI')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
 }
