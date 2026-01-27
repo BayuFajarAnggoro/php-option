@@ -54,6 +54,7 @@ Route::livewire('/katalog', 'pages::landing.katalog')->name('katalog');
 Route::livewire('/katalog/detail', 'pages::landing.katalog.detail')->name('katalog.detail');
 Route::livewire('/galeri', 'pages::landing.galeri')->name('galeri');
 Route::livewire('/hubungi-kami', 'pages::landing.hubungi-kami')->name('hubungi-kami');
+Route::livewire('/privacy-policy', 'pages::landing.privacy-policy')->name('privacy-policy');
 
 Route::get("test-ok", function () {
     return "Test OK";
