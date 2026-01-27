@@ -65,14 +65,14 @@ class MstKonten extends Model
 
     public function generateID()
     {
-        $today  = date('Ymd');
+        $today = date('Ymd');
         $prefix = 'KTN-' . $today . '-';
 
         return $this->generateSequentialId([
             'column' => 'IDKonten',
             'prefix' => $prefix,
-            'pad'    => 4,
-            'scope'  => function ($q) use ($prefix) {
+            'pad' => 4,
+            'scope' => function ($q) use ($prefix) {
                 $q->where('IDKonten', 'like', $prefix . '%');
             }
         ]);
@@ -469,4 +469,25 @@ class MstKonten extends Model
             'total' => $total
         ];
     }
+
+
+    public static function getLandingSlider()
+    {
+        return self::where('JenisKonten', 'SLIDER')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->get()
+            ->toArray();
+    }
+
+    public static function getLandingMemahamiTentang()
+    {
+        return self::where('JenisKonten', 'LANDING_MEMAHAMI_TENTANG')
+            ->where('IsAktif', 1)
+            ->orderBy('TanggalKonten', 'DESC')
+            ->select('JudulKonten', 'IsiKonten', 'GambarKonten')
+            ->first();
+    }
+
 }

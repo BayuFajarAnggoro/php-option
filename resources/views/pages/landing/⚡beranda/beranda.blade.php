@@ -1,93 +1,36 @@
 <div>
     <!-- Hero Slider Section -->
-    <section class="relative h-screen pt-20 z-10" x-data="{ currentSlide: 0, slides: 3 }" x-init="setInterval(() => { currentSlide = (currentSlide + 1) % slides }, 5000)">
-        <!-- Slide 1 -->
-        <div x-show="currentSlide === 0" x-transition:enter="transition ease-out duration-1000"
-            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition ease-in duration-1000" x-transition:leave-start="opacity-100"
-            x-transition:leave-end="opacity-0" class="absolute inset-0 bg-cover bg-center"
-            style="background-image: url('https://images.unsplash.com/photo-1591604021695-0c69b7c05981?w=1920');">
-            <!-- Gradient Overlay from bottom to top -->
-            <div class="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent"></div>
-            <div class="relative h-full flex items-end pb-24 md:pb-32">
-                <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 w-full">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-end">
-                        <!-- Title - Left -->
-                        <div class="text-white text-center sm:text-center! md:text-center! lg:text-left!">
-                            <h1 class="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
-                                Marketplace Haji dan Umroh Terpercaya
-                            </h1>
-                        </div>
-                        <!-- Subtitle - Right -->
-                        <div class="text-white mt-6 lg:mt-0 text-center sm:text-center! md:text-center! lg:text-left!">
-                            <p class="text-md md:text-base lg:text-lg text-gray-200 leading-relaxed">
-                                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                                incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-                                exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Slide 2 -->
-        <div x-show="currentSlide === 1" x-transition:enter="transition ease-out duration-1000"
-            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition ease-in duration-1000" x-transition:leave-start="opacity-100"
-            x-transition:leave-end="opacity-0" class="absolute inset-0 bg-cover bg-center"
-            style="background-image: url('https://images.unsplash.com/photo-1564769625905-50e93615e769?w=1920');">
-            <!-- Gradient Overlay from bottom to top -->
-            <div class="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent"></div>
-            <div class="relative h-full flex items-end pb-24 md:pb-32">
-                <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 w-full">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-end">
-                        <!-- Title - Left -->
-                        <div class="text-white text-center sm:text-center! md:text-center! lg:text-left!">
-                            <h1 class="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
-                                Perjalanan Ibadah yang Bermakna
-                            </h1>
-                        </div>
-                        <!-- Subtitle - Right -->
-                        <div class="text-white mt-6 lg:mt-0 text-center sm:text-center! md:text-center! lg:text-left!">
-                            <p class="text-md md:text-base lg:text-lg text-gray-200 leading-relaxed">
-                                Bersama kami, wujudkan perjalanan haji dan umroh yang penuh keberkahan dengan layanan
-                                terpercaya dan profesional.
-                            </p>
+    <section class="relative h-screen pt-20 z-10" x-data="{ currentSlide: 0, slides: {{ count($this->listSlider) }} }" x-init="setInterval(() => { currentSlide = (currentSlide + 1) % slides }, 5000)">
+        @foreach ($this->listSlider as $key => $slider)
+            <!-- Slide 1 -->
+            <div x-show="currentSlide === {{ $key }}" x-transition:enter="transition ease-out duration-1000"
+                x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                x-transition:leave="transition ease-in duration-1000" x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0" class="absolute inset-0 bg-cover bg-center"
+                style="background-image: url('{{ asset('assets/konten/') }}/{{ $slider['GambarKonten'] }}');">
+                <!-- Gradient Overlay from bottom to top -->
+                <div class="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent"></div>
+                <div class="relative h-full flex items-end pb-24 md:pb-32">
+                    <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 w-full">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-end">
+                            <!-- Title - Left -->
+                            <div class="text-white text-center sm:text-center! md:text-center! lg:text-left!">
+                                <h1 class="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
+                                    {{ $slider['JudulKonten'] }}
+                                </h1>
+                            </div>
+                            <!-- Subtitle - Right -->
+                            <div
+                                class="text-white mt-6 lg:mt-0 text-center sm:text-center! md:text-center! lg:text-left!">
+                                <p class="text-md md:text-base lg:text-lg text-gray-200 leading-relaxed">
+                                    {{ $slider['IsiKonten'] }}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Slide 3 -->
-        <div x-show="currentSlide === 2" x-transition:enter="transition ease-out duration-1000"
-            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition ease-in duration-1000" x-transition:leave-start="opacity-100"
-            x-transition:leave-end="opacity-0" class="absolute inset-0 bg-cover bg-center"
-            style="background-image: url('https://images.unsplash.com/photo-1542816417-0983c9c9ad53?w=1920');">
-            <!-- Gradient Overlay from bottom to top -->
-            <div class="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent"></div>
-            <div class="relative h-full flex items-end pb-24 md:pb-32">
-                <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 w-full">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-end">
-                        <!-- Title - Left -->
-                        <div class="text-white  text-center sm:text-center! md:text-center! lg:text-left!">
-                            <h1 class="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
-                                Pendampingan Profesional
-                            </h1>
-                        </div>
-                        <!-- Subtitle - Right -->
-                        <div class="text-white  mt-6 lg:mt-0 text-center sm:text-center! md:text-center! lg:text-left!">
-                            <p class="text-md md:text-base lg:text-lg text-gray-200 leading-relaxed">
-                                Tim berpengalaman siap mendampingi setiap langkah perjalanan ibadah Anda dengan penuh
-                                dedikasi.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endforeach
 
         <!-- Navigation Arrows (hidden on small screens, visible md and up) -->
         <!-- Previous Button -->
@@ -119,50 +62,23 @@
 
 
     </section>
-
     <!-- Challenge Understanding Section -->
     <section class="py-16 md:py-24 bg-white">
         <div class="max-w-7xl mx-auto px-4!">
-            <h2 class="text-3xl! md:text-4xl! font-bold text-center mb-12! md:mb-16!">Memahami Tantangan Lapangan demi
-                Kenyamanan Jamaah</h2>
+            {{-- judul memahami tentang --}}
+            <h2 class="text-3xl! md:text-4xl! font-bold text-center mb-12! md:mb-16!">
+                {{ $this->memahamiTentang->JudulKonten }}</h2>
 
             <div class="grid grid-cols-1 lg:grid-cols-[4fr_6fr]! gap-8 lg:gap-12">
                 <div class="order-2 lg:order-1 ">
-                    <img src="https://images.unsplash.com/photo-1591604021695-0c69b7c05981?w=800" alt="Kaaba"
+                    {{-- gambar memahami tentang --}}
+                    <img src="{{ url('assets/konten') }}/{{ $this->memahamiTentang->GambarKonten }}" alt="Kaaba"
                         class="w-full h-64 md:h-80 lg:h-96 object-cover rounded-2xl shadow-lg">
                 </div>
 
-                <div class="order-1 lg:order-2 ">
-                    <p class="text-gray-700 leading-relaxed">
-                        Dalam perjalanan haji dan umroh, tidak semua kondisi bisa dikontrol sepenuhnya.
-                    </p>
-
-                    <ul class="mt-4">
-                        <li class="flex items-start space-x-3 mt-1">
-                            <span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-gray-700 inline-block shrink-0"></span>
-                            <span class="text-gray-700 leading-tight">Jamaah terpisah bukan karena tidak dilarang</span>
-                        </li>
-                        <li class="flex items-start space-x-3 mt-1">
-                            <span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-gray-700 inline-block shrink-0"></span>
-                            <span class="text-gray-700 leading-tight">Area padat membuat pergerakan sulit
-                                diprediksi</span>
-                        </li>
-                        <li class="flex items-start space-x-3 mt-1">
-                            <span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-gray-700 inline-block shrink-0"></span>
-                            <span class="text-gray-700 leading-tight">Jamaah lansia memiliki keterbatasan fisik</span>
-                        </li>
-                        <li class="flex items-start space-x-3 mt-1">
-                            <span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-gray-700 inline-block shrink-0"></span>
-                            <span class="text-gray-700 leading-tight">Mutowif tetap harus menjaga seluruh
-                                rombongan</span>
-                        </li>
-                    </ul>
-
-                    <p class="font-semibold text-gray-900 mb-1 mt-3 text-lg!">Ini bukan soal salah siapa, tetapi
-                        kenyataan di
-                        lapangan.</p>
-                    <p class="text-gray-700">Kondisi inilah yang membuat pendampingan jamaah membutuhkan
-                        pendekatan yang lebih tenang dan terstruktur.</p>
+                <div class="order-1 lg:order-2 prose! prose-ul:list-disc!  prose-li:marker:text-black!">
+                    {{-- isi memahami tentang --}}
+                    {!! $this->memahamiTentang->IsiKonten !!}
                 </div>
             </div>
         </div>
@@ -189,8 +105,7 @@
                 <!-- Card 1 -->
                 <div class="bg-white p-6 rounded-2xl text-center">
                     <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -201,8 +116,7 @@
                 <!-- Card 2 -->
                 <div class="bg-white p-6 rounded-2xl text-center">
                     <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -213,8 +127,7 @@
                 <!-- Card 3 -->
                 <div class="bg-white p-6 rounded-2xl text-center">
                     <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -566,7 +479,8 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 items-center">
                 <div
                     class="flex items-center justify-center p-6 bg-white rounded-xl hover:shadow-lg transition-shadow">
-                    <img src="{{ asset('assets/konten/contoh1.png') }}" alt="Nurani Tours" class="max-w-full h-auto">
+                    <img src="{{ asset('assets/konten/contoh1.png') }}" alt="Nurani Tours"
+                        class="max-w-full h-auto">
                 </div>
                 <div
                     class="flex items-center justify-center p-6 bg-white rounded-xl hover:shadow-lg transition-shadow">
