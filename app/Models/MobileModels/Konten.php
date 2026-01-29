@@ -121,13 +121,13 @@ class Konten extends Model
         // Haversine formula untuk sorting by distance
         if ($this->lat && $this->lng) {
             $query->selectRaw("
-                (6371 * acos(
+                ROUND((6371 * acos(
                     cos(radians(?)) * cos(radians(mstkonten.Lat)) *
                     cos(radians(mstkonten.Lng) - radians(?)) +
                     sin(radians(?)) * sin(radians(mstkonten.Lat))
-                )) AS distance
+                )), 2) AS Jarak
             ", [$this->lat, $this->lng, $this->lat])
-                ->orderBy('distance', 'ASC');
+                ->orderBy('Jarak', 'ASC');
         }
 
         if ($this->limit && $this->limit > 0) {

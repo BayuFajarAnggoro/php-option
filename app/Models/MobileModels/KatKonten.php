@@ -79,7 +79,7 @@ class KatKonten extends Model
             $query->limit($this->limit)->offset($this->page ?? 0);
         }
 
-        return $query->orderBy('NamaKategori', 'ASC')->get()->toArray();
+        return $query->orderBy('IDKatKonten', 'ASC')->get()->toArray();
     }
 
     /**

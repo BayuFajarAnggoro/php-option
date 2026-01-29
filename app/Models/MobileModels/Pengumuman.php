@@ -17,7 +17,7 @@ class Pengumuman extends Model
         'IDTravel',
         'IDPaket',
         'Isi',
-        'SomePerson',
+        //'SomePerson',
         'Tanggal',
     ];
 
@@ -91,12 +91,12 @@ class Pengumuman extends Model
             $query->where('pengumuman.IDPaket', $this->IDPaket);
         }
 
-        if ($this->IDPerson) {
+        /* if ($this->IDPerson) {
             $query->where(function ($q) {
                 $q->whereNull('pengumuman.SomePerson')
                     ->orWhereRaw("JSON_CONTAINS(pengumuman.SomePerson, ?)", ['"' . $this->IDPerson . '"']);
             });
-        }
+        } */
 
         if ($this->cari) {
             $query->where('pengumuman.Isi', 'like', "%{$this->cari}%");
@@ -124,12 +124,14 @@ class Pengumuman extends Model
             $query->where('IDPaket', $this->IDPaket);
         }
 
-        if ($this->IDPerson) {
+        $query->where('DiBaca', 0);
+
+        /* if ($this->IDPerson) {
             $query->where(function ($q) {
                 $q->whereNull('SomePerson')
                     ->orWhereRaw("JSON_CONTAINS(SomePerson, ?)", ['"' . $this->IDPerson . '"']);
             });
-        }
+        } */
 
         return $query->count();
     }
@@ -143,7 +145,7 @@ class Pengumuman extends Model
             'IDTravel' => $this->IDTravel,
             'IDPaket' => $this->IDPaket,
             'Isi' => $Isi,
-            'SomePerson' => $SomePerson ? json_encode($SomePerson) : null,
+            //'SomePerson' => $SomePerson ? json_encode($SomePerson) : null,
             'Tanggal' => now(),
         ]);
     }
