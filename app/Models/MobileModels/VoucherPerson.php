@@ -4,12 +4,13 @@ namespace App\Models\MobileModels;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use App\Models\VoucherPerson as VoucherPersonModel;
 
 class VoucherPerson extends Model
 {
     protected $table = 'voucherperson';
     protected $primaryKey = 'IDVoucher';
-    public $incrementing = true;
+    public $incrementing = false;
     public $timestamps = false;
 
     protected $fillable = [
@@ -22,7 +23,7 @@ class VoucherPerson extends Model
         'NamaVoucher',
         'Keterangan',
         'IsKlaim',
-        'TglVoucher',
+        // 'TglVoucher',
     ];
 
     /**
@@ -31,7 +32,7 @@ class VoucherPerson extends Model
     public static function getList(string $IDPerson, int $limit = 10, int $offset = 0): array
     {
         return self::where('IDPerson', $IDPerson)
-            ->orderBy('TglVoucher', 'DESC')
+            // ->orderBy('TglVoucher', 'DESC')
             ->limit($limit)
             ->offset($offset)
             ->get()
@@ -44,7 +45,7 @@ class VoucherPerson extends Model
     public static function getAll(array $where, int $limit = 10, int $offset = 0): array
     {
         return self::where($where)
-            ->orderBy('TglVoucher', 'DESC')
+            // ->orderBy('TglVoucher', 'DESC')
             ->limit($limit)
             ->offset($offset)
             ->get()
@@ -77,8 +78,9 @@ class VoucherPerson extends Model
      */
     public static function createVoucher(array $data): bool
     {
-        $data['TglVoucher'] = now();
-        return self::insert($data);
+        // $data['TglVoucher'] = now();
+        // return self::insert($data);
+        return (new VoucherPersonModel)->createVoucher($data);
     }
 
     /**

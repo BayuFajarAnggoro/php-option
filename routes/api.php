@@ -41,7 +41,8 @@ Route::prefix('person')->group(function () {
     Route::post('verifikasi', [PersonController::class, 'verifikasi']);
     Route::post('forgotpass', [PersonController::class, 'forgotpass']);
     Route::put('password', [PersonController::class, 'updatePassword']);
-    Route::post('uploadphoto', [PersonController::class, 'uploadPhoto']);
+    Route::post('uploadphoto', [PersonController::class, 'uploadPhoto']);//entah dipake ta gak
+    Route::post('photo', [PersonController::class, 'uploadPhoto']);
 });
 
 // Travel Routes
@@ -94,7 +95,8 @@ Route::prefix('konten')->group(function () {
 // Pengumuman Routes
 Route::prefix('pengumuman')->group(function () {
     Route::get('/', [PengumumanController::class, 'index']);
-    Route::get('count', [PengumumanController::class, 'count']);
+    // Route::get('count', [PengumumanController::class, 'count']);
+    Route::get('/count', [App\Http\Controllers\Api\PengumumanController::class, 'count']);
     Route::post('/', [PengumumanController::class, 'store']);
     Route::put('/', [PengumumanController::class, 'update']);
     Route::delete('{IDPengumuman}', [PengumumanController::class, 'destroy']);
