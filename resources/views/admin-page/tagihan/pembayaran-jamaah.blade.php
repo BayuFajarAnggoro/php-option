@@ -123,7 +123,10 @@
                         console.log(res);
                         if (res.status) {
                             toast('success', res.message);
-                            window.location.href = res.redirect;
+                            window.open(res.pdfurl, '_blank');
+                            setTimeout(() => {
+                                window.location.href = res.redirect;
+                            }, 3000);
                         } else {
                             toast('error', res.message);
                         }

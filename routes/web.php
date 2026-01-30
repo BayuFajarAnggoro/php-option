@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaketController;
@@ -49,12 +50,12 @@ use App\Http\Controllers\Admin\Tagihan\TagihantravelController;
 
 
 // VERSI LANDING BARU
-Route::livewire('/', 'pages::landing.beranda')->name('home');
-Route::livewire('/katalog', 'pages::landing.katalog')->name('katalog');
-Route::livewire('/katalog/detail', 'pages::landing.katalog.detail')->name('katalog.detail');
-Route::livewire('/galeri', 'pages::landing.galeri')->name('galeri');
-Route::livewire('/hubungi-kami', 'pages::landing.hubungi-kami')->name('hubungi-kami');
-Route::livewire('/privacy-policy', 'pages::landing.privacy-policy')->name('privacy-policy');
+Volt::route('/', 'pages::landing.beranda')->name('home');
+Volt::route('/katalog', 'pages::landing.katalog')->name('katalog');
+Volt::route('/katalog/detail', 'pages::landing.katalog.detail')->name('katalog.detail');
+Volt::route('/galeri', 'pages::landing.galeri')->name('galeri');
+Volt::route('/hubungi-kami', 'pages::landing.hubungi-kami')->name('hubungi-kami');
+Volt::route('/privacy-policy', 'pages::landing.privacy-policy')->name('privacy-policy');
 
 Route::get("test-ok", function () {
     return "Test OK";
@@ -276,7 +277,8 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     Route::get('tagihan/Tagihantravel/bayarjamaah', [TagihanTravelController::class, 'bayarJamaah'])->name('admin.tagihan.bayarjamaah');
     Route::post('tagihan/Tagihantravel/simpancetak', [TagihanTravelController::class, 'simpanCetak'])->name('admin.tagihan.simpancetak');
     Route::post('tagihan/Tagihantravel/simpanpembayaranjamaah', [TagihanTravelController::class, 'simpanPembayaranJamaah'])->name('admin.tagihan.simpanpembayaranjamaah');
-    Route::get('tagihan/Tagihantravel/invoice', [TagihanTravelController::class, 'invoice']);
+    Route::get('tagihan/Tagihantravel/invoice', [TagihanTravelController::class, 'invoice'])->name('admin.tagihan.tagihantravel.invoice');
+    Route::get('tagihan/Tagihantravel/pdfpembayaranjamaah', [TagihanTravelController::class, 'pdfpembayaranjamaah'])->name('admin.tagihan.tagihantravel.pdfpembayaranjamaah');
 
     // Tagihan - Tagihan Travel AJAX endpoints
     Route::get('tagihan/Tagihantravel/getpaket', [TagihanTravelController::class, 'getPaket'])->name('admin.tagihan.tagihantravel.getpaket');
@@ -299,6 +301,7 @@ Route::middleware(['custom'])->prefix('admin')->group(function () {
     // Pengeluaran Kas
     Route::get('Pengeluarankas', [PengeluarankasController::class, 'index'])->name('admin.pengeluarankas.index');
     Route::post('Pengeluarankas/simpan', [PengeluarankasController::class, 'simpan'])->name('admin.pengeluarankas.simpan');
+    Route::get('Pengeluarankas/pdfpengeluarankas', [PengeluarankasController::class, 'pdfpengeluarankas'])->name('admin.pengeluarankas.pdfpengeluarankas');
 
     // Laporan
     Route::get('Laporan/paketperjalanan', [LaporanController::class, 'paketperjalanan'])->name('admin.laporan.paketperjalanan');

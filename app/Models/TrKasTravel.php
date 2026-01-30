@@ -36,6 +36,7 @@ class TrKasTravel extends Model
         'ExpiredVA',
         'NoVa',
         'Bank',
+        'NoReferensi',
     ];
 
     protected array $columnOrder = [

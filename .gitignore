@@ -30,3 +30,9 @@ composer.phar
 public/assets
 public/.user.ini
 public/db_haromain_dump.sql
+composer.json
+composer.lock
+env
+public/.htaccess
+index.php
+composer.json

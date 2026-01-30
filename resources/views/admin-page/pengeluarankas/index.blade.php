@@ -1,7 +1,6 @@
 @extends('layouts.master')
 
 @section('content')
-
     <div class="main-panel">
         <div class="content-wrapper pb-0">
             <div class="row">
@@ -18,7 +17,7 @@
                                         <label>Cabang</label>
                                         <select name="IDCabang" class="form-control select2" required>
                                             <option value="">Pilih</option>
-                                            @foreach($cabang as $row)
+                                            @foreach ($cabang as $row)
                                                 <option value="{{ $row->IDCabang }}">{{ $row->NamaCabang }}</option>
                                             @endforeach
                                         </select>
@@ -31,13 +30,15 @@
 
                                     <div class="form-group col-md-6">
                                         <label>Kredit (Rp)</label>
-                                        <input type="text" name="Kredit" class="form-control nominal" value="{{ old('Kredit') }}" required>
+                                        <input type="text" name="Kredit" class="form-control nominal"
+                                            value="{{ old('Kredit') }}" required>
                                     </div>
 
                                 </div>
 
                                 <div class="text-right mt-3">
-                                    <button type="button" onclick="history.back()" class="btn btn-outline-primary mr-2">Batal</button>
+                                    <button type="button" onclick="history.back()"
+                                        class="btn btn-outline-primary mr-2">Batal</button>
                                     <button type="submit" class="btn btn-primary">Simpan</button>
                                 </div>
 
@@ -49,24 +50,37 @@
             </div>
         </div>
     </div>
-
 @endsection
 @push('js')
     <script>
-        $(document).ready(function(){
-            $('#form-default').submit(function(e){
+        $(document).ready(function() {
+            $('#form-default').submit(function(e) {
                 e.preventDefault();
                 const formData = $(this).serialize();
                 $.ajax({
                     url: `${baseURL}admin/Pengeluarankas/simpan`,
                     type: 'POST',
                     data: formData,
-                    headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
-                    success: function(res){ res = typeof res === 'string' ? JSON.parse(res) : res; if(res.status){ window.location.href = res.redirect; toast('success', res.message) } else { toast('error', res.message) } },
-                    error: function(){ toast('error','Sistem Error') }
+                    headers: {
+                        'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                    },
+                    success: function(res) {
+                        res = typeof res === 'string' ? JSON.parse(res) : res;
+                        if (res.status) {
+                            window.open(res.pdfurl, '_blank');
+                            setTimeout(() => {
+                                window.location.href = res.redirect;
+                            }, 2000);
+                            toast('success', res.message)
+                        } else {
+                            toast('error', res.message)
+                        }
+                    },
+                    error: function() {
+                        toast('error', 'Sistem Error')
+                    }
                 });
             });
         });
     </script>
-
 @endpush

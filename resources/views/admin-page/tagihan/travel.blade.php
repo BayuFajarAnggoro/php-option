@@ -103,6 +103,7 @@
                             res.data.jamaah.forEach((el, key) => {
                                 const infoterbayar = el.InfoTerbayar ?? 0;
                                 const kurangbayar = (el.InfoTagihan - infoterbayar).toString();
+                                const btnInvoice = `<a target="_blank" href="${baseURL}admin/tagihan/Tagihantravel/pdfpembayaranjamaah?id=${btoa(el.IDPerson)}&pkt=${btoa(el.IDPaket)}&trvl=${btoa(el.IDTravel)}" class="btn btn-secondary ${infoterbayar > 0 ? '' : 'd-none'}">Cetak</a>`;
                                 const td = `<tr>
                                     <td>${key+1}</td>
                                     <td><label class="m-0">${el.NamaJamaah}</label></td>
@@ -110,7 +111,10 @@
                                     <td>Rp ${format_nominal(el.InfoTagihan)}</td>
                                     <td>Rp ${format_nominal(infoterbayar)}</td>
                                     <td>Rp ${format_nominal(kurangbayar)}</td>
-                                    <td><a href="${baseURL}admin/tagihan/Tagihantravel/bayarjamaah?id=${btoa(el.IDPerson)}&pkt=${btoa(el.IDPaket)}" class="btn btn-primary ${kurangbayar=='0' ? 'd-none' : ''}">Bayar</a></td>
+                                    <td>
+                                        <a href="${baseURL}admin/tagihan/Tagihantravel/bayarjamaah?id=${btoa(el.IDPerson)}&pkt=${btoa(el.IDPaket)}" class="btn btn-primary ${kurangbayar=='0' ? 'd-none' : ''}">Bayar</a>
+                                        ${btnInvoice}
+                                    </td>
                                 </tr>`;
                                 $('#ListJamaah').append(td);
                                 index++;
