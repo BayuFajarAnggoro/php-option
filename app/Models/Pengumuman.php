@@ -70,7 +70,10 @@ class Pengumuman extends Model
                         $q2->where('pm.IDTravel', $this->IDTravel);
                     }
                     if ($this->IDPerson) {
-                        $q2->where('pm.IDPerson', $this->IDPerson);
+                        $q2->where(function ($q3) {
+                            $q3->where('pm.IDPerson', $this->IDPerson)
+                                ->orWhereNull('pm.IDPerson');
+                        });
                     }
                 });
             }
@@ -120,7 +123,10 @@ class Pengumuman extends Model
                         $q2->where('pm.IDTravel', $this->IDTravel);
                     }
                     if ($this->IDPerson) {
-                        $q2->where('pm.IDPerson', $this->IDPerson);
+                        $q2->where(function ($q3) {
+                            $q3->where('pm.IDPerson', $this->IDPerson)
+                                ->orWhereNull('pm.IDPerson');
+                        });
                     }
                 });
             }
