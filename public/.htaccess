@@ -3,12 +3,6 @@
         Options -MultiViews -Indexes
     </IfModule>
 
-    # Block access to dotfiles
-    <FilesMatch "^\.">
-        Order allow,deny
-        Deny from all
-    </FilesMatch>
-
     RewriteEngine On
 
     # Handle Authorization Header
